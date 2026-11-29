@@ -150,7 +150,6 @@ When a dated due read narrowed to one context defers the surplus, each deferred
 non-starred task gains one skip count and its skip date becomes the reference
 date.
 """
-skip = "Not implemented"
 [criteria.verify]
 type = "command"
 run = "pytest tests/test_acceptance_tasks_views.py::test_deferred_tasks_are_skipped"
