@@ -80,6 +80,16 @@ def _read_task_body(csv_path, task_id, reference_date=None):
     return response.json()
 
 
+def _contexts_csv_query(contexts_csv):
+    """Return the query fragment naming the context file, empty when none is named."""
+    return f"&contexts_csv={contexts_csv}" if contexts_csv else ""
+
+
+def _contexts_filter_query(contexts):
+    """Return the repeated context query fragment, empty when no context is requested."""
+    return "".join(f"&context={context}" for context in contexts or [])
+
+
 def _complete(csv_path, task_id):
     """Mark a task done through the API."""
     return client.post(f"/api/task/{task_id}/done?csv={csv_path}")
@@ -97,9 +107,8 @@ def _patch_description(csv_path, task_id, text):
 
 def _patch_contexts(csv_path, task_id, contexts, contexts_csv=None):
     """Send a contexts list through the API."""
-    contexts_query = f"&contexts_csv={contexts_csv}" if contexts_csv else ""
     return client.patch(
-        f"/api/task/{task_id}/contexts?csv={csv_path}{contexts_query}",
+        f"/api/task/{task_id}/contexts?csv={csv_path}{_contexts_csv_query(contexts_csv)}",
         json={"contexts": contexts},
     )
 
@@ -111,16 +120,18 @@ def _patch_starred(csv_path, task_id, starred):
 
 def _read_task_ids(csv_path, contexts=None, contexts_csv=None):
     """Read the ids of every task, optionally narrowed to some contexts."""
-    context_query = "".join(f"&context={context}" for context in contexts or [])
-    contexts_query = f"&contexts_csv={contexts_csv}" if contexts_csv else ""
-    return client.get(f"/api/task/?csv={csv_path}{contexts_query}{context_query}")
+    return client.get(
+        f"/api/task/?csv={csv_path}"
+        f"{_contexts_csv_query(contexts_csv)}{_contexts_filter_query(contexts)}"
+    )
 
 
 def _read_due_task_ids(csv_path, reference_date, contexts=None, contexts_csv=None):
     """Read the ids of the tasks due on or before a reference date."""
-    query = "".join(f"&context={context}" for context in contexts or [])
-    contexts_query = f"&contexts_csv={contexts_csv}" if contexts_csv else ""
-    return client.get(f"/api/task/due/{reference_date}?csv={csv_path}{contexts_query}{query}")
+    return client.get(
+        f"/api/task/due/{reference_date}?csv={csv_path}"
+        f"{_contexts_csv_query(contexts_csv)}{_contexts_filter_query(contexts)}"
+    )
 
 
 def _read_context_task_ids(csv_path, context, reference_date):
