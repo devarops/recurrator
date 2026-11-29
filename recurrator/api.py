@@ -167,6 +167,21 @@ def _select_due_tasks(
     return compute.filter_due_tasks_by_any_context(tasks, set(requested_contexts), reference_date)
 
 
+def _select_task_ids(
+    csv: str | None, contexts: list[str] | None, contexts_csv: str | None
+) -> list[int] | JSONResponse:
+    """Return the ids of every task, narrowed to the requested contexts."""
+    csv_path = _resolve_tasks_csv_path(csv)
+    _refuse_empty_contexts(contexts)
+    tasks = io.import_tasks_from_csv(csv_path)
+    if not contexts:
+        return _task_ids(tasks)
+    contexts_csv_path = _resolve_contexts_csv_path(contexts_csv)
+    if _has_unknown_context(contexts, contexts_csv_path):
+        return _context_not_found_response()
+    return _task_ids(compute.filter_tasks_by_any_context(tasks, set(contexts)))
+
+
 def _select_due_task_ids(
     reference_date: date, csv: str | None, contexts: list[str] | None
 ) -> list[int] | JSONResponse:
@@ -288,15 +303,7 @@ def get_all_tasks(
     context: list[str] = Query(None),
     contexts_csv: str = Query(None),
 ) -> list[int] | JSONResponse:
-    csv_path = _resolve_tasks_csv_path(csv)
-    _refuse_empty_contexts(context)
-    tasks = io.import_tasks_from_csv(csv_path)
-    if context:
-        contexts_csv_path = _resolve_contexts_csv_path(contexts_csv)
-        if _has_unknown_context(context, contexts_csv_path):
-            return _context_not_found_response()
-        tasks = compute.filter_tasks_by_any_context(tasks, set(context))
-    return _task_ids(tasks)
+    return _select_task_ids(csv, context, contexts_csv)
 
 
 @api.get("/context/")
