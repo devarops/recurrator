@@ -7,6 +7,7 @@ from conftest import (
     _assert_file_unchanged,
     _copy_fixture,
     _get_file_checksum,
+    _patch_contexts,
     _patch_description,
     _patch_description_body,
     _patch_starred,
@@ -16,6 +17,8 @@ from conftest import (
 STARRED_TASK_CSV = "tests/data/acceptance_task_edits_starred_task_is_reported.csv"
 STARRING_IDEMPOTENT_CSV = "tests/data/acceptance_task_edits_starring_is_idempotent.csv"
 MALFORMED_STARRED_CSV = "tests/data/acceptance_task_edits_malformed_starred_body_is_rejected.csv"
+CONTEXTS_WRITTEN_CSV = "tests/data/acceptance_task_edits_contexts_are_written.csv"
+SHARED_CONTEXTS_CSV = "tests/data/contexts.csv"
 
 
 def _assert_description_written(csv_path, task_id, text):
@@ -104,6 +107,17 @@ def test_malformed_description_body_is_rejected(tmp_path):
         _assert_error_response(response, 422)
 
     assert _read_task_body(csv_path, 2)["description"] == previous
+
+
+def test_contexts_are_written(tmp_path):
+    """A contexts write returns the new IDs sorted, and a later read reports them."""
+    csv_path = _copy_fixture(CONTEXTS_WRITTEN_CSV, tmp_path)
+
+    response = _patch_contexts(csv_path, 1, ["chores", "casa"], SHARED_CONTEXTS_CSV)
+
+    assert response.status_code == 200
+    assert response.json() == {"id": 1, "contexts": ["casa", "chores"]}
+    assert _read_task_body(csv_path, 1)["contexts"] == ["casa", "chores"]
 
 
 def test_starred_task_is_reported(tmp_path):
