@@ -19,6 +19,7 @@ from conftest import (
     _read_responses,
     _read_response_schema,
     _read_task_ids,
+    _patch_contexts,
     _patch_description,
     _patch_description_body,
     _patch_starred,
@@ -546,6 +547,15 @@ def test_starred_write_returns_confirmation(tmp_path):
     response = _patch_starred(csv_path, 2, True)
 
     assert response.json() == {"id": 2, "starred": True}
+
+
+def test_contexts_unknown_task_returns_404(tmp_path):
+    """A contexts write for a missing task is refused with the shared envelope."""
+    csv_path = _copy_fixture(THREE_TASKS_CSV, tmp_path)
+
+    response = _patch_contexts(csv_path, 999, ["casa"], "tests/data/contexts.csv")
+
+    _assert_error_response(response, 404)
 
 
 @pytest.mark.parametrize(
