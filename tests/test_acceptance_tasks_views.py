@@ -25,32 +25,27 @@ UNKNOWN_CONTEXT_IN_DUE_READ_CSV = (
 PRIORITIZED_DUE_READ_CSV = "tests/data/acceptance_tasks_views_due_tasks_are_prioritized.csv"
 DEFERRED_DUE_READ_CSV = "tests/data/acceptance_tasks_views_deferred_tasks_are_skipped.csv"
 WORK_IN_PROGRESS_SLOTS = 6
+SCHEDULING_FIELDS = ("skip_count", "due_date")
+SKIP_SCHEDULING_FIELDS = ("skip_count", "latest_date", "latest_done_date", "due_date")
+
+
+def _read_task_fields(csv_path, task_ids, field_names):
+    """Return the named fields of each task, read through the API."""
+    state = {}
+    for task_id in task_ids:
+        task = _read_task_body(csv_path, task_id)
+        state[task_id] = {name: task[name] for name in field_names}
+    return state
 
 
 def _scheduling_state(csv_path, task_ids):
     """Return each task's skip count and due date."""
-    state = {}
-    for task_id in task_ids:
-        task = _read_task_body(csv_path, task_id)
-        state[task_id] = {
-            "skip_count": task["skip_count"],
-            "due_date": task["due_date"],
-        }
-    return state
+    return _read_task_fields(csv_path, task_ids, SCHEDULING_FIELDS)
 
 
 def _skip_scheduling_state(csv_path, task_ids):
     """Return each task's skip count and the dates a skip would move."""
-    state = {}
-    for task_id in task_ids:
-        task = _read_task_body(csv_path, task_id)
-        state[task_id] = {
-            "skip_count": task["skip_count"],
-            "latest_date": task["latest_date"],
-            "latest_done_date": task["latest_done_date"],
-            "due_date": task["due_date"],
-        }
-    return state
+    return _read_task_fields(csv_path, task_ids, SKIP_SCHEDULING_FIELDS)
 
 
 def test_all_tasks_are_listed():
