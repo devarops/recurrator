@@ -22,6 +22,8 @@ SHARED_CONTEXTS_CSV = "tests/data/contexts.csv"
 UNKNOWN_CONTEXT_IN_DUE_READ_CSV = (
     "tests/data/acceptance_tasks_views_unknown_context_in_due_read_returns_404.csv"
 )
+PRIORITIZED_DUE_READ_CSV = "tests/data/acceptance_tasks_views_due_tasks_are_prioritized.csv"
+WORK_IN_PROGRESS_SLOTS = 6
 
 
 def _scheduling_state(csv_path, task_ids):
@@ -266,6 +268,39 @@ def test_duplicate_contexts_collapse_in_due_read(tmp_path):
         assert after[task_id]["skip_count"] == before[task_id]["skip_count"] + 1
     for task_id in returned:
         assert after[task_id]["skip_count"] == before[task_id]["skip_count"]
+
+
+def test_due_tasks_are_prioritized(tmp_path):
+    """A one-context due read fills its slots with starred and most-skipped tasks."""
+    csv_path = _copy_fixture(PRIORITIZED_DUE_READ_CSV, tmp_path)
+    reference_date = "2026-01-01"
+    requested_context = "chores"
+
+    task_ids = _read_task_ids(csv_path).json()
+    details = {task_id: _read_task_body(csv_path, task_id) for task_id in task_ids}
+    due_ids = [task_id for task_id in task_ids if details[task_id]["due_date"] <= reference_date]
+    starred_due = [task_id for task_id in due_ids if details[task_id]["starred"]]
+
+    response = _read_due_task_ids(
+        csv_path, reference_date, [requested_context], SHARED_CONTEXTS_CSV
+    )
+
+    assert response.status_code == 200
+
+    returned = response.json()
+    deferred = [task_id for task_id in due_ids if task_id not in returned]
+    selected_non_starred = [task_id for task_id in returned if not details[task_id]["starred"]]
+
+    assert set(returned) < set(due_ids)
+    assert deferred
+    assert len(returned) == WORK_IN_PROGRESS_SLOTS
+    assert all(requested_context in details[task_id]["contexts"] for task_id in returned)
+    assert starred_due
+    assert set(starred_due) <= set(returned)
+    assert all(not details[task_id]["starred"] for task_id in deferred)
+    assert min(details[task_id]["skip_count"] for task_id in selected_non_starred) > max(
+        details[task_id]["skip_count"] for task_id in deferred
+    )
 
 
 def test_empty_context_in_due_read_is_rejected(tmp_path):
