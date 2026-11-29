@@ -250,6 +250,12 @@ class StarredConfirmation(Confirmation):
     starred: bool
 
 
+class ContextsConfirmation(Confirmation):
+    """The confirmation returned by PATCH /task/{task_id}/contexts."""
+
+    contexts: list[str]
+
+
 class CompletionConfirmation(Confirmation):
     """The confirmation returned by POST /task/{task_id}/done."""
 
@@ -410,7 +416,7 @@ def patch_task_contexts(task_id: int, body: ContextsUpdate, csv: str = Query(Non
     csv_path = _existing_task_csv_path(task_id, csv)
     if csv_path is None:
         return _task_not_found_response()
-    return {"id": task_id, "contexts": body.contexts}
+    return ContextsConfirmation(id=task_id, contexts=body.contexts).model_dump()
 
 
 @api.post(
