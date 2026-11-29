@@ -23,6 +23,7 @@ UNKNOWN_CONTEXT_IN_DUE_READ_CSV = (
     "tests/data/acceptance_tasks_views_unknown_context_in_due_read_returns_404.csv"
 )
 PRIORITIZED_DUE_READ_CSV = "tests/data/acceptance_tasks_views_due_tasks_are_prioritized.csv"
+DEFERRED_DUE_READ_CSV = "tests/data/acceptance_tasks_views_deferred_tasks_are_skipped.csv"
 WORK_IN_PROGRESS_SLOTS = 6
 
 
@@ -46,6 +47,7 @@ def _skip_scheduling_state(csv_path, task_ids):
         state[task_id] = {
             "skip_count": task["skip_count"],
             "latest_date": task["latest_date"],
+            "latest_done_date": task["latest_done_date"],
             "due_date": task["due_date"],
         }
     return state
@@ -301,6 +303,46 @@ def test_due_tasks_are_prioritized(tmp_path):
     assert min(details[task_id]["skip_count"] for task_id in selected_non_starred) > max(
         details[task_id]["skip_count"] for task_id in deferred
     )
+
+
+def test_deferred_tasks_are_skipped(tmp_path):
+    """Each deferred task gains a skip and moves its skip date to the reference date."""
+    csv_path = _copy_fixture(DEFERRED_DUE_READ_CSV, tmp_path)
+    reference_date = "2026-01-01"
+    requested_context = "chores"
+    task_ids = _read_task_ids(csv_path).json()
+    before = _skip_scheduling_state(csv_path, task_ids)
+    details = {task_id: _read_task_body(csv_path, task_id) for task_id in task_ids}
+    due_ids = [task_id for task_id in task_ids if details[task_id]["due_date"] <= reference_date]
+
+    response = _read_due_task_ids(
+        csv_path, reference_date, [requested_context], SHARED_CONTEXTS_CSV
+    )
+
+    assert response.status_code == 200
+
+    returned = response.json()
+    deferred = [task_id for task_id in due_ids if task_id not in returned]
+    after = _skip_scheduling_state(csv_path, task_ids)
+
+    assert set(returned) < set(due_ids)
+    assert deferred
+    assert all(not details[task_id]["starred"] for task_id in deferred)
+    assert any(
+        before[task_id]["latest_date"] > before[task_id]["latest_done_date"] for task_id in deferred
+    )
+    assert any(
+        before[task_id]["latest_date"] == before[task_id]["latest_done_date"]
+        for task_id in deferred
+    )
+    for task_id in deferred:
+        assert after[task_id]["skip_count"] == before[task_id]["skip_count"] + 1
+        assert after[task_id]["latest_date"] == reference_date
+        assert after[task_id]["latest_done_date"] == before[task_id]["latest_done_date"]
+    for task_id in returned:
+        assert after[task_id]["skip_count"] == before[task_id]["skip_count"]
+        assert after[task_id]["latest_date"] == before[task_id]["latest_date"]
+        assert after[task_id]["latest_done_date"] == before[task_id]["latest_done_date"]
 
 
 def test_empty_context_in_due_read_is_rejected(tmp_path):
