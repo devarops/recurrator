@@ -113,7 +113,6 @@ When contexts are written, the response returns the task ID and the new
 contexts, sorted alphabetically and deduplicated, and a later read reports the
 same contexts.
 """
-skip = "Not implemented"
 [criteria.verify]
 type = "command"
 run = "pytest tests/test_acceptance_task_edits.py::test_contexts_are_written"
