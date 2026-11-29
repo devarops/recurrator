@@ -140,7 +140,6 @@ available work-in-progress slots, it returns exactly as many tasks as there are
 slots, all from that context, and omits the deferred tasks. A starred task is
 never deferred, and a task with more skips is chosen before one with fewer.
 """
-skip = "Not implemented"
 [criteria.verify]
 type = "command"
 run = "pytest tests/test_acceptance_tasks_views.py::test_due_tasks_are_prioritized"
