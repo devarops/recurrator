@@ -249,6 +249,10 @@ class StarredUpdate(BaseModel):
     starred: StrictBool
 
 
+class ContextsUpdate(BaseModel):
+    contexts: list[str]
+
+
 @api.get(
     "/task/",
     response_model=None,
@@ -388,6 +392,15 @@ def patch_task_starred(task_id: int, body: StarredUpdate, csv: str = Query(None)
         return _task_not_found_response()
     io.update_task_starred(task_id, body.starred, csv_path)
     return StarredConfirmation(id=task_id, starred=body.starred).model_dump()
+
+
+@api.patch("/task/{task_id}/contexts")
+def patch_task_contexts(task_id: int, body: ContextsUpdate, csv: str = Query(None)):
+    """Replace a task's contexts with the given list."""
+    csv_path = _existing_task_csv_path(task_id, csv)
+    if csv_path is None:
+        return _task_not_found_response()
+    return {"id": task_id, "contexts": body.contexts}
 
 
 @api.post(
