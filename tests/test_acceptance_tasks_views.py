@@ -2,6 +2,7 @@ from datetime import date
 
 from conftest import (
     client,
+    _assert_error_response,
     _assert_redirect_to_trailing_slash,
     _copy_fixture,
     _read_due_task_ids,
@@ -193,8 +194,7 @@ def test_unknown_context_filter_returns_404():
     assert known.status_code == 200
     assert known.json()
 
-    assert unknown.status_code == 404
-    assert "error" in unknown.json()
+    _assert_error_response(unknown, 404)
 
 
 def test_unused_context_filter_is_empty():
@@ -235,8 +235,7 @@ def test_empty_context_filter_is_rejected():
     assert valid_read.status_code == 200
     assert set(valid_read.json()) < set(all_task_ids)
 
-    assert response.status_code == 422
-    assert "error" in response.json()
+    _assert_error_response(response, 422)
 
 
 def test_no_context_due_read_is_read_only(tmp_path):
@@ -361,8 +360,7 @@ def test_empty_context_in_due_read_is_rejected(tmp_path):
 
     response = _read_due_task_ids(csv_path, "2026-01-01", [""])
 
-    assert response.status_code == 422
-    assert "error" in response.json()
+    _assert_error_response(response, 422)
     assert _scheduling_state(csv_path, task_ids) == before
 
 
@@ -379,8 +377,7 @@ def test_unknown_context_in_due_read_returns_404(tmp_path):
     before = _skip_scheduling_state(csv_path, task_ids)
     response = _read_due_task_ids(csv_path, "2026-01-01", [unknown_context])
 
-    assert response.status_code == 404
-    assert "error" in response.json()
+    _assert_error_response(response, 404)
     assert _skip_scheduling_state(csv_path, task_ids) == before
 
 
