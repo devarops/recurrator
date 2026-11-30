@@ -107,6 +107,16 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_no_context_due_read_is_
 
 [[criteria]]
 description = """
+When a dated due read carries no context, it returns the due tasks even when the
+context data file it names does not exist.
+"""
+skip = "Not implemented"
+[criteria.verify]
+type = "command"
+run = "pytest tests/test_acceptance_tasks_views.py::test_no_context_due_read_needs_no_context_file"
+
+[[criteria]]
+description = """
 When a dated due read repeats one context, the repeated value collapses, so the
 request applies the single-context work-in-progress rules rather than the
 multiple-context read-only rule.
