@@ -52,10 +52,12 @@ def _refuse_empty_contexts(context: list[str] | None) -> None:
         )
 
 
-def _has_unknown_context(context: list[str], contexts_csv_path: str) -> bool:
+def _has_unknown_context(contexts: list[str], contexts_csv_path: str) -> bool:
     """Return whether any requested context is absent from the context data."""
+    if not contexts:
+        return False
     stored_ids = {stored.id for stored in io.import_contexts_from_csv(contexts_csv_path)}
-    return any(context_id not in stored_ids for context_id in context)
+    return any(context_id not in stored_ids for context_id in contexts)
 
 
 def _task_to_dict(task: io.Task, reference_date: date) -> dict:
@@ -193,7 +195,7 @@ def _select_due_task_ids(
     _refuse_empty_contexts(contexts)
     requested_contexts = _distinct_contexts(contexts)
     contexts_csv_path = _resolve_contexts_csv_path(contexts_csv)
-    if requested_contexts and _has_unknown_context(requested_contexts, contexts_csv_path):
+    if _has_unknown_context(requested_contexts, contexts_csv_path):
         return _context_not_found_response()
     tasks = io.import_tasks_from_csv(csv_path)
     return _task_ids(_select_due_tasks(tasks, requested_contexts, reference_date, csv_path))
