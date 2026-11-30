@@ -28,6 +28,14 @@ The editable install lives in the image, so `docker compose --profile develop ru
 
 `.githooks/pre-push` runs `.pipelines/check.sh` on every push, which execs `make check tests` in the running `recurrator_dev` and aborts the push on failure; `.pipelines/init.sh` sets `core.hooksPath` to activate it.
 
+## Local and CI parity
+
+`docker compose` mounts `$PWD` and `~/.config/recurrator`, so the default task and context paths resolve to real files on this machine and to nothing on a GitHub runner. A test that reaches a default path passes here and fails in CI; `1d8b8be` fixed that for the collection read, and the dated due read repeated it by resolving the default context file instead of the request's.
+
+Name the file at every call, `csv` on task reads and writes and `contexts_csv` on context reads, even when the value matches the default. A handler that resolves a default instead of a query value is the same defect, and so is reading a context file when the request asked for no context.
+
+The pre-push hook runs `make check tests` only. CI also runs `make coverage`, `make mutants`, `make verify`, and the production smoke test, so a green hook is not a green pipeline; run `make verify` whenever a change touches behavior.
+
 ## TDD cycle
 
 Red → Fail (commit failing test) → Green (make it pass, commit) → Refactor.
