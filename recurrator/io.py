@@ -284,6 +284,10 @@ def update_task_description(task_id: int, description: str, csv_path: str) -> No
     _set_csv_fields(task_id, {"description": description}, csv_path)
 
 
+def update_task_contexts(task_id: int, contexts: list[str], csv_path: str) -> None:
+    _set_csv_fields(task_id, {"contexts": json.dumps(contexts)}, csv_path)
+
+
 def update_task_starred(task_id: int, starred: bool, csv_path: str) -> None:
     _set_csv_fields(task_id, {"starred": str(int(starred))}, csv_path)
 

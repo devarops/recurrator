@@ -422,6 +422,7 @@ def patch_task_contexts(task_id: int, body: ContextsUpdate, csv: str = Query(Non
     csv_path = _resolve_tasks_csv_path(csv)
     if _find_task(task_id, csv_path) is None:
         return _task_not_found_response()
+    io.update_task_contexts(task_id, body.contexts, csv_path)
     return ContextsConfirmation(id=task_id, contexts=sorted(body.contexts)).model_dump()
 
 
