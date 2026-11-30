@@ -185,14 +185,8 @@ def test_duplicate_contexts_collapse():
 
 def test_unknown_context_filter_returns_404():
     """The collection refuses a context the context data does not store."""
-    known = client.get(
-        f"/api/task/?csv={UNKNOWN_CONTEXT_FILTER_CSV}"
-        f"&contexts_csv={SHARED_CONTEXTS_CSV}&context=chores"
-    )
-    unknown = client.get(
-        f"/api/task/?csv={UNKNOWN_CONTEXT_FILTER_CSV}"
-        f"&contexts_csv={SHARED_CONTEXTS_CSV}&context=garden"
-    )
+    known = _read_task_ids(UNKNOWN_CONTEXT_FILTER_CSV, ["chores"], SHARED_CONTEXTS_CSV)
+    unknown = _read_task_ids(UNKNOWN_CONTEXT_FILTER_CSV, ["garden"], SHARED_CONTEXTS_CSV)
 
     assert known.status_code == 200
     assert known.json()

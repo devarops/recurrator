@@ -125,10 +125,7 @@ def test_empty_context_on_collection_read_is_refused():
 
 def test_unknown_context_on_collection_read_is_refused():
     """Verify the task collection refuses a context absent from the context data."""
-    response = client.get(
-        f"/api/task/?csv={CONTEXT_FILTER_TASKS_CSV}"
-        "&contexts_csv=tests/data/contexts.csv&context=garden"
-    )
+    response = _read_task_ids(CONTEXT_FILTER_TASKS_CSV, ["garden"], "tests/data/contexts.csv")
 
     assert response.status_code == 404
 
