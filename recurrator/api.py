@@ -186,13 +186,13 @@ def _select_context_ids(contexts_csv: str | None) -> list[str]:
 
 
 def _select_due_task_ids(
-    reference_date: date, csv: str | None, contexts: list[str] | None
+    reference_date: date, csv: str | None, contexts: list[str] | None, contexts_csv: str | None
 ) -> list[int] | JSONResponse:
     """Return the ids of the tasks due at the reference date, narrowed to the contexts."""
     csv_path = _resolve_tasks_csv_path(csv)
     _refuse_empty_contexts(contexts)
     requested_contexts = _distinct_contexts(contexts)
-    if _has_unknown_context(requested_contexts, _resolve_contexts_csv_path(None)):
+    if _has_unknown_context(requested_contexts, _resolve_contexts_csv_path(contexts_csv)):
         return _context_not_found_response()
     tasks = io.import_tasks_from_csv(csv_path)
     return _task_ids(_select_due_tasks(tasks, requested_contexts, reference_date, csv_path))
@@ -323,8 +323,9 @@ def get_due_task_ids(
     reference_date: date,
     csv: str = Query(None),
     context: list[str] = Query(None),
+    contexts_csv: str = Query(None),
 ) -> list[int] | JSONResponse:
-    return _select_due_task_ids(reference_date, csv, context)
+    return _select_due_task_ids(reference_date, csv, context, contexts_csv)
 
 
 @api.get(
@@ -334,7 +335,7 @@ def get_due_task_ids(
 )
 def get_due_tasks_today(csv: str = Query(None)) -> list[int] | JSONResponse:
     """Return the ids of the tasks due today."""
-    return _select_due_task_ids(date.today(), csv, None)
+    return _select_due_task_ids(date.today(), csv, None, None)
 
 
 @api.get(
