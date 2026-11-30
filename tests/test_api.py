@@ -29,6 +29,7 @@ from conftest import (
     GLICKO_DEFAULT_DATE_CSV,
     GLICKO_INACTIVITY_CSV,
     GLICKO_SOLO_CSV,
+    SHARED_CONTEXTS_CSV,
     SINGLE_TASK_CSV,
     THREE_TASKS_CSV,
     TWO_RATINGS_CSV,
@@ -104,7 +105,7 @@ def test_get_multiple_task_ids():
 
 def test_task_ids_include_a_task_that_names_several_contexts():
     """Verify a context filter selects tasks by membership, once each, in file order."""
-    response = _read_task_ids(CONTEXT_FILTER_TASKS_CSV, ["chores"], "tests/data/contexts.csv")
+    response = _read_task_ids(CONTEXT_FILTER_TASKS_CSV, ["chores"], SHARED_CONTEXTS_CSV)
 
     assert response.json() == [9, 5, 7]
 
@@ -125,7 +126,7 @@ def test_empty_context_on_collection_read_is_refused():
 
 def test_unknown_context_on_collection_read_is_refused():
     """Verify the task collection refuses a context absent from the context data."""
-    response = _read_task_ids(CONTEXT_FILTER_TASKS_CSV, ["garden"], "tests/data/contexts.csv")
+    response = _read_task_ids(CONTEXT_FILTER_TASKS_CSV, ["garden"], SHARED_CONTEXTS_CSV)
 
     assert response.status_code == 404
 
@@ -550,7 +551,7 @@ def test_contexts_unknown_task_returns_404(tmp_path):
     """A contexts write for a missing task is refused with the shared envelope."""
     csv_path = _copy_fixture(THREE_TASKS_CSV, tmp_path)
 
-    response = _patch_contexts(csv_path, 999, ["casa"], "tests/data/contexts.csv")
+    response = _patch_contexts(csv_path, 999, ["casa"], SHARED_CONTEXTS_CSV)
 
     _assert_error_response(response, 404)
 
@@ -559,7 +560,7 @@ def test_contexts_write_returns_the_contexts_sorted(tmp_path):
     """A contexts write confirms the new contexts in alphabetical order."""
     csv_path = _copy_fixture(THREE_TASKS_CSV, tmp_path)
 
-    response = _patch_contexts(csv_path, 2, ["chores", "casa"], "tests/data/contexts.csv")
+    response = _patch_contexts(csv_path, 2, ["chores", "casa"], SHARED_CONTEXTS_CSV)
 
     assert response.json() == {"id": 2, "contexts": ["casa", "chores"]}
 

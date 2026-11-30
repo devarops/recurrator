@@ -14,6 +14,7 @@ client = TestClient(app)
 THREE_TASKS_CSV = "tests/data/test_three_tasks.csv"
 CONTEXT_TASKS_CSV = "tests/data/test_contexts.csv"
 SINGLE_TASK_CSV = "tests/data/test_single_task.csv"
+SHARED_CONTEXTS_CSV = "tests/data/contexts.csv"
 GLICKO_CONTRACT_CSV = "tests/data/acceptance_glicko_integer_contract.csv"
 GLICKO_INACTIVITY_CSV = "tests/data/acceptance_glicko_inactivity_growth.csv"
 GLICKO_SOLO_CSV = "tests/data/acceptance_glicko_solo_completion.csv"

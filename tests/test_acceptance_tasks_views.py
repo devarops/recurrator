@@ -1,6 +1,7 @@
 from datetime import date
 
 from conftest import (
+    SHARED_CONTEXTS_CSV,
     client,
     _assert_error_response,
     _assert_redirect_to_trailing_slash,
@@ -19,7 +20,6 @@ UNKNOWN_CONTEXT_FILTER_CSV = (
 UNUSED_CONTEXT_FILTER_CSV = "tests/data/acceptance_tasks_views_unused_context_filter_is_empty.csv"
 MULTIPLE_CONTEXTS_CSV = "tests/data/acceptance_tasks_views_multiple_contexts_are_unioned.csv"
 DUPLICATE_CONTEXTS_CSV = "tests/data/acceptance_tasks_views_duplicate_contexts_collapse.csv"
-SHARED_CONTEXTS_CSV = "tests/data/contexts.csv"
 UNKNOWN_CONTEXT_IN_DUE_READ_CSV = (
     "tests/data/acceptance_tasks_views_unknown_context_in_due_read_returns_404.csv"
 )

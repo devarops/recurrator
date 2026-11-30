@@ -1,6 +1,11 @@
 from datetime import date
 
-from conftest import client, _assert_error_response, _assert_redirect_to_trailing_slash
+from conftest import (
+    SHARED_CONTEXTS_CSV,
+    client,
+    _assert_error_response,
+    _assert_redirect_to_trailing_slash,
+)
 
 TASKS_CSV = "tests/data/test_three_tasks.csv"
 CONTEXTS_CSV = "tests/data/acceptance_context_views_all_contexts.csv"
@@ -28,7 +33,7 @@ def test_all_contexts_are_listed():
 def test_contexts_csv_selects_the_context_file():
     """The collection returns the IDs from the file named by contexts_csv."""
     acceptance = client.get(_contexts_url("context/"))
-    shared = client.get(_contexts_url("context/", "tests/data/contexts.csv", csv=None))
+    shared = client.get(_contexts_url("context/", SHARED_CONTEXTS_CSV, csv=None))
 
     assert acceptance.json() == ["casa", "chores", "garden"]
     assert shared.json() == ["casa", "chores", "laptop"]
