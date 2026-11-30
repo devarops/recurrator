@@ -594,6 +594,15 @@ def test_openapi_path_declares_its_schema_shape_key(method, path, shape_key):
     assert shape_key in _read_response_schema(document, path, method)
 
 
+def test_openapi_declares_the_contexts_write_confirmation():
+    """Verify the contexts write declares an object 200 schema with properties."""
+    document = _read_openapi_document()
+
+    schema = _read_response_schema(document, "/api/task/{task_id}/contexts", "patch")
+
+    assert "properties" in schema
+
+
 def test_openapi_due_redirect_declares_no_200_response():
     """Verify GET /api/task/due declares no 200 response, because it only redirects."""
     document = _read_openapi_document()
