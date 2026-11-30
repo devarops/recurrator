@@ -204,7 +204,7 @@ def _select_due_context_ids(reference_date: date, csv: str | None) -> list[str]:
     return compute.filter_due_contexts(tasks, reference_date)
 
 
-def _completion_response(task: io.Task) -> dict:
+def _completion_to_dict(task: io.Task) -> dict:
     """Return the confirmation fields for a completed task."""
     return CompletionConfirmation(
         id=task.id,
@@ -451,7 +451,7 @@ def post_task_done(task_id: int, csv: str = Query(None)):
     _apply_rating_updates(updates, csv_path, today)
 
     updated_task = io.get_task_by_id(task_id, csv_path)
-    return _completion_response(updated_task)
+    return _completion_to_dict(updated_task)
 
 
 app.include_router(api)
