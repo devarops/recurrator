@@ -555,6 +555,15 @@ def test_contexts_unknown_task_returns_404(tmp_path):
     _assert_error_response(response, 404)
 
 
+def test_contexts_write_returns_the_contexts_sorted(tmp_path):
+    """A contexts write confirms the new contexts in alphabetical order."""
+    csv_path = _copy_fixture(THREE_TASKS_CSV, tmp_path)
+
+    response = _patch_contexts(csv_path, 2, ["chores", "casa"], "tests/data/contexts.csv")
+
+    assert response.json() == {"id": 2, "contexts": ["casa", "chores"]}
+
+
 @pytest.mark.parametrize(
     "method, path, shape_key",
     [
