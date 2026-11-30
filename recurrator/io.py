@@ -214,6 +214,22 @@ def import_dates_from_csv(task_id: int, csv_path: str) -> list[date | None]:
     return _parse_row_dates(_read_task_row(task_id, csv_path))
 
 
+def get_task_by_id(task_id: int, csv_path: str) -> Task:
+    """Get a task by ID from a CSV file.
+
+    Args:
+        task_id: The task ID to find
+        csv_path: Path to the CSV file
+
+    Returns:
+        Task object matching the ID
+
+    Raises:
+        ValueError: If task not found
+    """
+    return _row_to_task(_read_task_row(task_id, csv_path))
+
+
 def _format_csv_field(field: str, value: str) -> str:
     """Quote a CSV field when its name or its content requires it."""
     needs_quotes = field in ("description", "contexts") or any(
@@ -321,19 +337,3 @@ def update_task_as_done(task_id: int, completion_date: date, csv_path: str) -> N
     updated_fields = _format_row_dates(rotated_dates)
     updated_fields["skip_count"] = str(SKIP_COUNT_RESET)
     _set_csv_fields(task_id, updated_fields, csv_path)
-
-
-def get_task_by_id(task_id: int, csv_path: str) -> Task:
-    """Get a task by ID from a CSV file.
-
-    Args:
-        task_id: The task ID to find
-        csv_path: Path to the CSV file
-
-    Returns:
-        Task object matching the ID
-
-    Raises:
-        ValueError: If task not found
-    """
-    return _row_to_task(_read_task_row(task_id, csv_path))
