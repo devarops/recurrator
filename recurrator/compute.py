@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import date, timedelta
 from math import sqrt
 from statistics import median
@@ -139,20 +139,20 @@ def count_completed_on(tasks: list[Task], reference_date: date) -> int:
     return sum(task.latest_done_date == reference_date for task in tasks)
 
 
-def _take_top_task(pool: list[Task], prefer_due_date: bool) -> Task | None:
+def _due_date_first_key(task: Task) -> tuple:
+    """Order tasks by most skips, then earliest due date, then longer recurrence."""
+    return (-task.skip_count, task.due_date, -task.recurrence_days)
+
+
+def _longest_recurrence_first_key(task: Task) -> tuple:
+    """Order tasks by most skips, then longer recurrence, then earliest due date."""
+    return (-task.skip_count, -task.recurrence_days, task.due_date)
+
+
+def _take_top_task(pool: list[Task], selection_key: Callable[[Task], tuple]) -> Task | None:
     """Remove and return the highest-priority task in the pool, if any."""
     if not pool:
         return None
-
-    def selection_key(task: Task) -> tuple:
-        most_skips_first = -task.skip_count
-        preference = (
-            (task.due_date, -task.recurrence_days)
-            if prefer_due_date
-            else (-task.recurrence_days, task.due_date)
-        )
-        return (most_skips_first, *preference)
-
     top_task = min(pool, key=selection_key)
     pool.remove(top_task)
     return top_task
@@ -166,8 +166,9 @@ def _select_alternating_tasks(
     selected_tasks: list[Task] = []
     prefer_due_date = True
     while len(selected_tasks) < available_slots:
+        selection_key = _due_date_first_key if prefer_due_date else _longest_recurrence_first_key
         for pool in remaining_pools:
-            task = _take_top_task(pool, prefer_due_date)
+            task = _take_top_task(pool, selection_key)
             if task is not None:
                 selected_tasks.append(task)
             if len(selected_tasks) >= available_slots:
