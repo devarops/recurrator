@@ -193,7 +193,7 @@ def _select_due_task_ids(
     _refuse_empty_contexts(contexts)
     requested_contexts = _distinct_contexts(contexts)
     contexts_csv_path = _resolve_contexts_csv_path(contexts_csv)
-    if _has_unknown_context(requested_contexts, contexts_csv_path):
+    if requested_contexts and _has_unknown_context(requested_contexts, contexts_csv_path):
         return _context_not_found_response()
     tasks = io.import_tasks_from_csv(csv_path)
     return _task_ids(_select_due_tasks(tasks, requested_contexts, reference_date, csv_path))
