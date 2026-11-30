@@ -2,6 +2,8 @@ from datetime import date
 
 from conftest import _complete, _copy_fixture, _read_task_body
 
+REPORTS_LAST_COMPLETION_CSV = "tests/data/acceptance_task_detail_reports_last_completion.csv"
+
 
 def _read_copied_task_body(fixture, tmp_path):
     """Copy a task fixture and read its first task."""
@@ -10,9 +12,7 @@ def _read_copied_task_body(fixture, tmp_path):
 
 def test_detail_reports_last_completion(tmp_path):
     """A read reports the fourth completion date and the later skip date."""
-    body = _read_copied_task_body(
-        "tests/data/acceptance_task_detail_reports_last_completion.csv", tmp_path
-    )
+    body = _read_copied_task_body(REPORTS_LAST_COMPLETION_CSV, tmp_path)
 
     assert body["latest_done_date"] == "2025-05-02"
     assert body["latest_date"] == "2025-07-01"
@@ -20,9 +20,7 @@ def test_detail_reports_last_completion(tmp_path):
 
 def test_completion_returns_last_completion(tmp_path):
     """A completion response reports the completion date as the last completion."""
-    csv_path = _copy_fixture(
-        "tests/data/acceptance_task_detail_reports_last_completion.csv", tmp_path
-    )
+    csv_path = _copy_fixture(REPORTS_LAST_COMPLETION_CSV, tmp_path)
 
     response = _complete(csv_path, 1)
 
