@@ -16,6 +16,8 @@ app = FastAPI(
 
 api = APIRouter(prefix="/api")
 
+TASK_ID_LIST_SCHEMA = {"type": "array", "items": {"type": "integer"}}
+
 
 def _resolve_tasks_csv_path(csv: str | None) -> str:
     """Resolve the task CSV path from the query parameter or default."""
@@ -297,7 +299,7 @@ class ContextsUpdate(BaseModel):
 @api.get(
     "/task/",
     response_model=None,
-    openapi_extra=_success_response_schema({"type": "array", "items": {"type": "integer"}}),
+    openapi_extra=_success_response_schema(TASK_ID_LIST_SCHEMA),
 )
 def get_all_tasks(
     csv: str = Query(None),
@@ -315,7 +317,7 @@ def get_all_contexts(csv: str = Query(None), contexts_csv: str = Query(None)) ->
 @api.get(
     "/task/due/{reference_date}",
     response_model=None,
-    openapi_extra=_success_response_schema({"type": "array", "items": {"type": "integer"}}),
+    openapi_extra=_success_response_schema(TASK_ID_LIST_SCHEMA),
 )
 def get_due_task_ids(
     reference_date: date,
@@ -328,7 +330,7 @@ def get_due_task_ids(
 @api.get(
     "/task/due/",
     response_model=None,
-    openapi_extra=_success_response_schema({"type": "array", "items": {"type": "integer"}}),
+    openapi_extra=_success_response_schema(TASK_ID_LIST_SCHEMA),
 )
 def get_due_tasks_today(csv: str = Query(None)) -> list[int] | JSONResponse:
     """Return the ids of the tasks due today."""
