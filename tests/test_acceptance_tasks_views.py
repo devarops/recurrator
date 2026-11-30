@@ -251,6 +251,20 @@ def test_no_context_due_read_is_read_only(tmp_path):
     assert _scheduling_state(csv_path, task_ids) == before
 
 
+def test_no_context_due_read_needs_no_context_file(tmp_path):
+    """A due read without a context returns the due IDs though the named file is absent."""
+    absent_contexts_csv = tmp_path / "absent_contexts.csv"
+
+    response = _read_due_task_ids(
+        TASKS_VIEWS_CSV, "2026-01-01", contexts_csv=absent_contexts_csv
+    )
+
+    assert not absent_contexts_csv.exists()
+    assert response.status_code == 200
+
+    assert response.json() == [7, 9]
+
+
 def test_duplicate_contexts_collapse_in_due_read(tmp_path):
     """A repeated context applies the single-context deferral rules."""
     csv_path = _copy_fixture(
