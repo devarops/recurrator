@@ -18,6 +18,7 @@ SHARED_CONTEXTS_CSV = "tests/data/contexts.csv"
 CONTEXT_FILTER_TASKS_CSV = (
     "tests/data/acceptance_tasks_views_context_filter_returns_matching_tasks.csv"
 )
+DUE_READ_CONTEXT_FILE_CSV = "tests/data/acceptance_tasks_views_due_read_names_the_context_file.csv"
 GLICKO_CONTRACT_CSV = "tests/data/acceptance_glicko_integer_contract.csv"
 GLICKO_INACTIVITY_CSV = "tests/data/acceptance_glicko_inactivity_growth.csv"
 GLICKO_SOLO_CSV = "tests/data/acceptance_glicko_solo_completion.csv"

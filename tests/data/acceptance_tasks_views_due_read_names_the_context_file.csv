@@ -1,0 +1,2 @@
+id,display_name,description,scopes
+zz-named-file,"Named file context","A context that only this file stores.","[""personal""]"

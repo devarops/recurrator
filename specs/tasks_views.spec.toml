@@ -126,6 +126,15 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_unknown_context_in_due_
 
 [[criteria]]
 description = """
+When a dated due read names the context data file, it validates the requested
+context against that file instead of the default.
+"""
+[criteria.verify]
+type = "command"
+run = "pytest tests/test_acceptance_tasks_views.py::test_due_read_names_the_context_file"
+
+[[criteria]]
+description = """
 When a dated due read carries an empty context value, it returns 422 with an
 error message and changes no skip count or skip date.
 """

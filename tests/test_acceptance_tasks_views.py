@@ -2,6 +2,7 @@ from datetime import date
 
 from conftest import (
     CONTEXT_FILTER_TASKS_CSV,
+    DUE_READ_CONTEXT_FILE_CSV,
     SHARED_CONTEXTS_CSV,
     client,
     _assert_error_response,
@@ -377,6 +378,15 @@ def test_unknown_context_in_due_read_returns_404(tmp_path):
 
     _assert_error_response(response, 404)
     assert _skip_scheduling_state(csv_path, task_ids) == before
+
+
+def test_due_read_names_the_context_file():
+    """A dated due read validates the context against the file it names."""
+    response = _read_due_task_ids(
+        TASKS_VIEWS_CSV, "2026-01-01", ["zz-named-file"], DUE_READ_CONTEXT_FILE_CSV
+    )
+
+    assert response.status_code == 200
 
 
 def test_multi_context_due_read_is_read_only(tmp_path):
