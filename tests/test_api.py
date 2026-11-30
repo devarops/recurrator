@@ -584,6 +584,7 @@ def test_contexts_write_is_reported_by_a_later_read(tmp_path):
         ("get", "/api/context/due/", "items"),
         ("patch", "/api/task/{task_id}/description", "properties"),
         ("patch", "/api/task/{task_id}/starred", "properties"),
+        ("patch", "/api/task/{task_id}/contexts", "properties"),
         ("post", "/api/task/{task_id}/done", "properties"),
     ],
 )
@@ -592,15 +593,6 @@ def test_openapi_path_declares_its_schema_shape_key(method, path, shape_key):
     document = _read_openapi_document()
 
     assert shape_key in _read_response_schema(document, path, method)
-
-
-def test_openapi_declares_the_contexts_write_confirmation():
-    """Verify the contexts write declares an object 200 schema with properties."""
-    document = _read_openapi_document()
-
-    schema = _read_response_schema(document, "/api/task/{task_id}/contexts", "patch")
-
-    assert "properties" in schema
 
 
 def test_openapi_due_redirect_declares_no_200_response():
