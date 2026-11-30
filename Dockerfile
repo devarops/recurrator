@@ -1,4 +1,4 @@
-FROM python:3
+FROM python:latest
 WORKDIR /workdir
 COPY . .
 RUN chmod +x src/*.sh
