@@ -176,6 +176,13 @@ def _select_task_ids(
     return _task_ids(compute.filter_tasks_by_any_context(tasks, set(contexts)))
 
 
+def _select_context_ids(contexts_csv: str | None) -> list[str]:
+    """Return the ids of every stored context."""
+    contexts_csv_path = _resolve_contexts_csv_path(contexts_csv)
+    contexts = io.import_contexts_from_csv(contexts_csv_path)
+    return _context_ids(contexts)
+
+
 def _select_due_task_ids(
     reference_date: date, csv: str | None, contexts: list[str] | None
 ) -> list[int] | JSONResponse:
@@ -302,9 +309,7 @@ def get_all_tasks(
 
 @api.get("/context/")
 def get_all_contexts(csv: str = Query(None), contexts_csv: str = Query(None)) -> list[str]:
-    contexts_csv_path = _resolve_contexts_csv_path(contexts_csv)
-    contexts = io.import_contexts_from_csv(contexts_csv_path)
-    return _context_ids(contexts)
+    return _select_context_ids(contexts_csv)
 
 
 @api.get(
