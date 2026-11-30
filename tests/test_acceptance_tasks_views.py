@@ -40,6 +40,11 @@ def _due_task_ids(details, reference_date):
     return [task_id for task_id, detail in details.items() if detail["due_date"] <= reference_date]
 
 
+def _contexts_by_task(details):
+    """Return the set of context ids each task names."""
+    return {task_id: set(detail["contexts"]) for task_id, detail in details.items()}
+
+
 def _read_task_fields(csv_path, task_ids, field_names):
     """Return the named fields of each task, read through the API."""
     state = {}
@@ -96,16 +101,17 @@ def test_context_filter_returns_matching_tasks():
     """One context selects every task naming it, once each, in file order."""
     all_task_ids = _read_task_ids(CONTEXT_FILTER_CSV).json()
     details = _task_details(CONTEXT_FILTER_CSV, all_task_ids)
+    contexts_by_task = _contexts_by_task(details)
     requested_context = "chores"
 
     expected = [
-        task_id for task_id in all_task_ids if requested_context in details[task_id]["contexts"]
+        task_id for task_id in all_task_ids if requested_context in contexts_by_task[task_id]
     ]
     excluded = [
-        task_id for task_id in all_task_ids if requested_context not in details[task_id]["contexts"]
+        task_id for task_id in all_task_ids if requested_context not in contexts_by_task[task_id]
     ]
     naming_several_contexts = [
-        task_id for task_id in expected if len(details[task_id]["contexts"]) > 1
+        task_id for task_id in expected if len(contexts_by_task[task_id]) > 1
     ]
 
     response = _read_task_ids(CONTEXT_FILTER_CSV, [requested_context], SHARED_CONTEXTS_CSV)
@@ -126,17 +132,14 @@ def test_multiple_contexts_are_unioned():
     requested_contexts = {"casa", "chores"}
     task_ids = _read_task_ids(MULTIPLE_CONTEXTS_CSV).json()
     details = _task_details(MULTIPLE_CONTEXTS_CSV, task_ids)
+    contexts_by_task = _contexts_by_task(details)
 
-    expected = [
-        task_id for task_id in task_ids if requested_contexts & set(details[task_id]["contexts"])
-    ]
+    expected = [task_id for task_id in task_ids if requested_contexts & contexts_by_task[task_id]]
     excluded = [
-        task_id
-        for task_id in task_ids
-        if not requested_contexts & set(details[task_id]["contexts"])
+        task_id for task_id in task_ids if not requested_contexts & contexts_by_task[task_id]
     ]
     in_every_requested_context = [
-        task_id for task_id in task_ids if requested_contexts <= set(details[task_id]["contexts"])
+        task_id for task_id in task_ids if requested_contexts <= contexts_by_task[task_id]
     ]
     per_context = set().union(
         *(
@@ -210,9 +213,10 @@ def test_unused_context_filter_is_empty():
 
     task_ids = _read_task_ids(UNUSED_CONTEXT_FILTER_CSV).json()
     details = _task_details(UNUSED_CONTEXT_FILTER_CSV, task_ids)
+    contexts_by_task = _contexts_by_task(details)
     assert task_ids
-    assert all(requested_context not in details[task_id]["contexts"] for task_id in task_ids)
-    assert any(used_context in details[task_id]["contexts"] for task_id in task_ids)
+    assert all(requested_context not in contexts_by_task[task_id] for task_id in task_ids)
+    assert any(used_context in contexts_by_task[task_id] for task_id in task_ids)
 
     response = _read_task_ids(UNUSED_CONTEXT_FILTER_CSV, [requested_context], SHARED_CONTEXTS_CSV)
     used = _read_task_ids(UNUSED_CONTEXT_FILTER_CSV, [used_context], SHARED_CONTEXTS_CSV)
@@ -394,7 +398,7 @@ def test_multi_context_due_read_is_read_only(tmp_path):
 
     details = _task_details(csv_path, task_ids, reference_date)
     due_ids = _due_task_ids(details, reference_date)
-    contexts_by_task = {task_id: set(details[task_id]["contexts"]) for task_id in task_ids}
+    contexts_by_task = _contexts_by_task(details)
     expected = [task_id for task_id in due_ids if requested_contexts & contexts_by_task[task_id]]
     due_outside = [
         task_id for task_id in due_ids if not requested_contexts & contexts_by_task[task_id]
