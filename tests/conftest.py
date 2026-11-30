@@ -172,6 +172,14 @@ def _assert_file_unchanged(path: str, original_checksum: str) -> None:
     assert final_checksum == original_checksum, "CSV was modified after undo"
 
 
+@contextmanager
+def _unchanged_file(csv_path: str):
+    """Take a checksum, then assert the file is byte-identical when the block ends."""
+    original_checksum = _get_file_checksum(csv_path)
+    yield
+    _assert_file_unchanged(csv_path, original_checksum)
+
+
 def _assert_error_response(response, status_code: int) -> None:
     """Assert a refused request carries the status and the shared error envelope."""
     assert response.status_code == status_code
@@ -196,14 +204,12 @@ def _restore_rating_fields(csv_path: str, tasks: list) -> None:
 @contextmanager
 def _borrowed_tasks_file(csv_path: str, task_id: int, original_dates: list):
     """Restore a shared task file after a test mutates it, then verify it is unchanged."""
-    original_checksum = _get_file_checksum(csv_path)
-    original_tasks = io.import_tasks_from_csv(csv_path)
-    original_skip_count = io.get_task_by_id(task_id, csv_path).skip_count
+    with _unchanged_file(csv_path):
+        original_tasks = io.import_tasks_from_csv(csv_path)
+        original_skip_count = io.get_task_by_id(task_id, csv_path).skip_count
 
-    try:
-        yield
-    finally:
-        _restore_completion_fields(task_id, original_skip_count, original_dates, csv_path)
-        _restore_rating_fields(csv_path, original_tasks)
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        try:
+            yield
+        finally:
+            _restore_completion_fields(task_id, original_skip_count, original_dates, csv_path)
+            _restore_rating_fields(csv_path, original_tasks)

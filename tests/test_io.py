@@ -5,9 +5,8 @@ import pytest
 
 import recurrator.io as io
 from conftest import (
-    _get_file_checksum,
-    _assert_file_unchanged,
     _restore_completion_fields,
+    _unchanged_file,
     CONTEXT_TASKS_CSV,
     GLICKO_CONTRACT_CSV,
     SINGLE_TASK_CSV,
@@ -80,16 +79,13 @@ def test_update_task_dates_in_csv():
     task_id = 2
     csv_path = THREE_TASKS_CSV
 
-    original_checksum = _get_file_checksum(csv_path)
+    with _unchanged_file(csv_path):
+        io.update_task_dates(task_id, TASK_2_UPDATED_DATES, csv_path)
+        assert io.import_dates_from_csv(task_id, csv_path) == TASK_2_UPDATED_DATES
 
-    io.update_task_dates(task_id, TASK_2_UPDATED_DATES, csv_path)
-    assert io.import_dates_from_csv(task_id, csv_path) == TASK_2_UPDATED_DATES
-
-    # Undo changes to CSV file for other tests
-    io.update_task_dates(task_id, TASK_2_ORIGINAL_DATES, csv_path)
-    assert io.import_dates_from_csv(task_id, csv_path) == TASK_2_ORIGINAL_DATES
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        # Undo changes to CSV file for other tests
+        io.update_task_dates(task_id, TASK_2_ORIGINAL_DATES, csv_path)
+        assert io.import_dates_from_csv(task_id, csv_path) == TASK_2_ORIGINAL_DATES
 
 
 def test_update_task_skip_count_in_csv():
@@ -97,35 +93,30 @@ def test_update_task_skip_count_in_csv():
     task_id = 2
     csv_path = THREE_TASKS_CSV
 
-    original_checksum = _get_file_checksum(csv_path)
+    with _unchanged_file(csv_path):
+        io.update_task_skip_count(task_id, 5, csv_path)
+        assert io.import_tasks_from_csv(csv_path)[0].skip_count == 5
 
-    io.update_task_skip_count(task_id, 5, csv_path)
-    assert io.import_tasks_from_csv(csv_path)[0].skip_count == 5
-
-    # Undo changes to CSV file for other tests
-    io.update_task_skip_count(task_id, TASK_2_ORIGINAL_SKIP_COUNT, csv_path)
-    assert io.import_tasks_from_csv(csv_path)[0].skip_count == TASK_2_ORIGINAL_SKIP_COUNT
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        # Undo changes to CSV file for other tests
+        io.update_task_skip_count(task_id, TASK_2_ORIGINAL_SKIP_COUNT, csv_path)
+        assert io.import_tasks_from_csv(csv_path)[0].skip_count == TASK_2_ORIGINAL_SKIP_COUNT
 
 
 def test_write_preserves_quotes_in_description():
     """Verify an unrelated write leaves a quoted description intact."""
     task_id = 1
     csv_path = "tests/data/test_quoted_description.csv"
-    original_checksum = _get_file_checksum(csv_path)
 
-    io.update_task_skip_count(task_id, 3, csv_path)
-    assert io.get_task_by_id(task_id, csv_path).description == 'He said "hola" once, and left.'
+    with _unchanged_file(csv_path):
+        io.update_task_skip_count(task_id, 3, csv_path)
+        assert io.get_task_by_id(task_id, csv_path).description == 'He said "hola" once, and left.'
 
-    io.update_task_skip_count(task_id, 0, csv_path)
-    _assert_file_unchanged(csv_path, original_checksum)
+        io.update_task_skip_count(task_id, 0, csv_path)
 
 
 def test_failed_write_leaves_the_file_unchanged(monkeypatch):
     """Verify a write that fails partway does not touch the stored file."""
     csv_path = THREE_TASKS_CSV
-    original_checksum = _get_file_checksum(csv_path)
     calls = {"count": 0}
 
     def failing_formatter(fieldnames, row):
@@ -134,12 +125,12 @@ def test_failed_write_leaves_the_file_unchanged(monkeypatch):
             raise RuntimeError("write failed")
         return io._format_csv_line(fieldnames, row)
 
-    monkeypatch.setattr(io, "_format_csv_line", failing_formatter)
-    with pytest.raises(RuntimeError):
-        io.update_task_skip_count(2, 5, csv_path)
+    with _unchanged_file(csv_path):
+        monkeypatch.setattr(io, "_format_csv_line", failing_formatter)
+        with pytest.raises(RuntimeError):
+            io.update_task_skip_count(2, 5, csv_path)
 
-    _assert_file_unchanged(csv_path, original_checksum)
-    assert not Path(csv_path + ".tmp").exists()
+        assert not Path(csv_path + ".tmp").exists()
 
 
 def _verify_task_as_done(
@@ -172,27 +163,25 @@ def _verify_task_as_done(
 def test_update_task_as_done_in_csv():
     """Verify update_task_as_done_in_csv correctly updates dates and skip count."""
     csv_path = THREE_TASKS_CSV
-    original_checksum = _get_file_checksum(csv_path)
 
-    # Scenario 1: Task with partial dates (some None values)
-    _verify_task_as_done(
-        task_id=2,
-        csv_path=csv_path,
-        completion_date=TASK_2_COMPLETION_DATE,
-        expected_dates=TASK_2_EXPECTED_AFTER_COMPLETION,
-        original_dates=TASK_2_ORIGINAL_DATES,
-    )
+    with _unchanged_file(csv_path):
+        # Scenario 1: Task with partial dates (some None values)
+        _verify_task_as_done(
+            task_id=2,
+            csv_path=csv_path,
+            completion_date=TASK_2_COMPLETION_DATE,
+            expected_dates=TASK_2_EXPECTED_AFTER_COMPLETION,
+            original_dates=TASK_2_ORIGINAL_DATES,
+        )
 
-    # Scenario 2: Task with all dates filled
-    _verify_task_as_done(
-        task_id=5,
-        csv_path=csv_path,
-        completion_date=TASK_5_COMPLETION_DATE,
-        expected_dates=TASK_5_EXPECTED_AFTER_COMPLETION,
-        original_dates=TASK_5_ORIGINAL_DATES,
-    )
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        # Scenario 2: Task with all dates filled
+        _verify_task_as_done(
+            task_id=5,
+            csv_path=csv_path,
+            completion_date=TASK_5_COMPLETION_DATE,
+            expected_dates=TASK_5_EXPECTED_AFTER_COMPLETION,
+            original_dates=TASK_5_ORIGINAL_DATES,
+        )
 
 
 def test_import_tasks_from_csv_latest_done_date():
@@ -209,19 +198,16 @@ def test_update_task_skip_date_in_csv():
     task_id = 2
     csv_path = THREE_TASKS_CSV
 
-    original_checksum = _get_file_checksum(csv_path)
+    with _unchanged_file(csv_path):
+        new_skip_date = date(2026, 6, 7)
+        io.update_task_skip_date(task_id, new_skip_date, csv_path)
 
-    new_skip_date = date(2026, 6, 7)
-    io.update_task_skip_date(task_id, new_skip_date, csv_path)
+        # Verify latest_date changed (it depends on skip_date)
+        updated_task = io.get_task_by_id(task_id, csv_path)
+        assert updated_task.latest_date == new_skip_date
 
-    # Verify latest_date changed (it depends on skip_date)
-    updated_task = io.get_task_by_id(task_id, csv_path)
-    assert updated_task.latest_date == new_skip_date
-
-    # Undo changes to CSV file for other tests
-    io.update_task_skip_date(task_id, TASK_2_ORIGINAL_SKIP_DATE, csv_path)
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        # Undo changes to CSV file for other tests
+        io.update_task_skip_date(task_id, TASK_2_ORIGINAL_SKIP_DATE, csv_path)
 
 
 def test_update_task_as_skipped_in_csv():
@@ -229,22 +215,19 @@ def test_update_task_as_skipped_in_csv():
     task_id = 2
     csv_path = THREE_TASKS_CSV
 
-    original_checksum = _get_file_checksum(csv_path)
+    with _unchanged_file(csv_path):
+        original_skip_count = io.get_task_by_id(task_id, csv_path).skip_count
 
-    original_skip_count = io.get_task_by_id(task_id, csv_path).skip_count
+        new_skip_date = date(2026, 6, 7)
+        io.update_task_as_skipped(task_id, new_skip_date, csv_path)
 
-    new_skip_date = date(2026, 6, 7)
-    io.update_task_as_skipped(task_id, new_skip_date, csv_path)
+        updated_task = io.get_task_by_id(task_id, csv_path)
+        assert updated_task.skip_count == original_skip_count + 1
+        assert updated_task.latest_date == new_skip_date
 
-    updated_task = io.get_task_by_id(task_id, csv_path)
-    assert updated_task.skip_count == original_skip_count + 1
-    assert updated_task.latest_date == new_skip_date
-
-    # Undo changes to CSV file for other tests
-    io.update_task_skip_count(task_id, original_skip_count, csv_path)
-    io.update_task_skip_date(task_id, TASK_2_ORIGINAL_SKIP_DATE, csv_path)
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        # Undo changes to CSV file for other tests
+        io.update_task_skip_count(task_id, original_skip_count, csv_path)
+        io.update_task_skip_date(task_id, TASK_2_ORIGINAL_SKIP_DATE, csv_path)
 
 
 def test_import_tasks_from_csv_rating():
@@ -268,17 +251,15 @@ def test_update_task_rating_date_in_csv():
     task_id = 1
     csv_path = TWO_RATINGS_CSV
 
-    original_checksum = _get_file_checksum(csv_path)
-    original_task = io.get_task_by_id(task_id, csv_path)
+    with _unchanged_file(csv_path):
+        original_task = io.get_task_by_id(task_id, csv_path)
 
-    new_rating_date = date(2026, 11, 8)
-    io.update_task_rating_date(task_id, new_rating_date, csv_path)
-    assert io.get_task_by_id(task_id, csv_path).rating_date == new_rating_date
+        new_rating_date = date(2026, 11, 8)
+        io.update_task_rating_date(task_id, new_rating_date, csv_path)
+        assert io.get_task_by_id(task_id, csv_path).rating_date == new_rating_date
 
-    io.update_task_rating_date(task_id, original_task.rating_date, csv_path)
-    assert io.get_task_by_id(task_id, csv_path).rating_date == original_task.rating_date
-
-    _assert_file_unchanged(csv_path, original_checksum)
+        io.update_task_rating_date(task_id, original_task.rating_date, csv_path)
+        assert io.get_task_by_id(task_id, csv_path).rating_date == original_task.rating_date
 
 
 CONTEXTS_HEADER = "id,display_name,description,scopes"
