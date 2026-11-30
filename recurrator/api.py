@@ -416,7 +416,10 @@ def patch_task_starred(task_id: int, body: StarredUpdate, csv: str = Query(None)
     return StarredConfirmation(id=task_id, starred=body.starred).model_dump()
 
 
-@api.patch("/task/{task_id}/contexts")
+@api.patch(
+    "/task/{task_id}/contexts",
+    openapi_extra=_success_response_schema(ContextsConfirmation.model_json_schema()),
+)
 def patch_task_contexts(task_id: int, body: ContextsUpdate, csv: str = Query(None)):
     """Replace a task's contexts with the given list."""
     csv_path = _resolve_tasks_csv_path(csv)
