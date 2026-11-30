@@ -29,6 +29,16 @@ SCHEDULING_FIELDS = ("skip_count", "due_date")
 SKIP_SCHEDULING_FIELDS = ("skip_count", "latest_date", "latest_done_date", "due_date")
 
 
+def _task_details(csv_path, task_ids, reference_date=None):
+    """Return each task's detail, read through the API at the reference date."""
+    return {task_id: _read_task_body(csv_path, task_id, reference_date) for task_id in task_ids}
+
+
+def _due_task_ids(details, reference_date):
+    """Return the ids whose stored due date is on or before the reference date."""
+    return [task_id for task_id, detail in details.items() if detail["due_date"] <= reference_date]
+
+
 def _read_task_fields(csv_path, task_ids, field_names):
     """Return the named fields of each task, read through the API."""
     state = {}
@@ -84,7 +94,7 @@ def test_undated_due_read_uses_today():
 def test_context_filter_returns_matching_tasks():
     """One context selects every task naming it, once each, in file order."""
     all_task_ids = _read_task_ids(CONTEXT_FILTER_CSV).json()
-    details = {task_id: _read_task_body(CONTEXT_FILTER_CSV, task_id) for task_id in all_task_ids}
+    details = _task_details(CONTEXT_FILTER_CSV, all_task_ids)
     requested_context = "chores"
 
     expected = [
@@ -114,7 +124,7 @@ def test_multiple_contexts_are_unioned():
     """Several contexts select their OR-union once each, in file order."""
     requested_contexts = {"casa", "chores"}
     task_ids = _read_task_ids(MULTIPLE_CONTEXTS_CSV).json()
-    details = {task_id: _read_task_body(MULTIPLE_CONTEXTS_CSV, task_id) for task_id in task_ids}
+    details = _task_details(MULTIPLE_CONTEXTS_CSV, task_ids)
 
     expected = [
         task_id for task_id in task_ids if requested_contexts & set(details[task_id]["contexts"])
@@ -199,7 +209,7 @@ def test_unused_context_filter_is_empty():
     assert requested_context in stored_contexts.json()
 
     task_ids = _read_task_ids(UNUSED_CONTEXT_FILTER_CSV).json()
-    details = {task_id: _read_task_body(UNUSED_CONTEXT_FILTER_CSV, task_id) for task_id in task_ids}
+    details = _task_details(UNUSED_CONTEXT_FILTER_CSV, task_ids)
     assert task_ids
     assert all(requested_context not in details[task_id]["contexts"] for task_id in task_ids)
     assert any(used_context in details[task_id]["contexts"] for task_id in task_ids)
@@ -274,8 +284,8 @@ def test_due_tasks_are_prioritized(tmp_path):
     requested_context = "chores"
 
     task_ids = _read_task_ids(csv_path).json()
-    details = {task_id: _read_task_body(csv_path, task_id) for task_id in task_ids}
-    due_ids = [task_id for task_id in task_ids if details[task_id]["due_date"] <= reference_date]
+    details = _task_details(csv_path, task_ids)
+    due_ids = _due_task_ids(details, reference_date)
     starred_due = [task_id for task_id in due_ids if details[task_id]["starred"]]
 
     response = _read_due_task_ids(
@@ -307,8 +317,8 @@ def test_deferred_tasks_are_skipped(tmp_path):
     requested_context = "chores"
     task_ids = _read_task_ids(csv_path).json()
     before = _skip_scheduling_state(csv_path, task_ids)
-    details = {task_id: _read_task_body(csv_path, task_id) for task_id in task_ids}
-    due_ids = [task_id for task_id in task_ids if details[task_id]["due_date"] <= reference_date]
+    details = _task_details(csv_path, task_ids)
+    due_ids = _due_task_ids(details, reference_date)
 
     response = _read_due_task_ids(
         csv_path, reference_date, [requested_context], SHARED_CONTEXTS_CSV
@@ -385,8 +395,8 @@ def test_multi_context_due_read_is_read_only(tmp_path):
     task_ids = _read_task_ids(csv_path).json()
     before = _scheduling_state(csv_path, task_ids)
 
-    details = {task_id: _read_task_body(csv_path, task_id, reference_date) for task_id in task_ids}
-    due_ids = [task_id for task_id in task_ids if details[task_id]["due_date"] <= reference_date]
+    details = _task_details(csv_path, task_ids, reference_date)
+    due_ids = _due_task_ids(details, reference_date)
     contexts_by_task = {task_id: set(details[task_id]["contexts"]) for task_id in task_ids}
     expected = [task_id for task_id in due_ids if requested_contexts & contexts_by_task[task_id]]
     due_outside = [
