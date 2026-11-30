@@ -25,6 +25,7 @@ from conftest import (
     _patch_starred,
     CONTEXT_FILTER_TASKS_CSV,
     CONTEXT_TASKS_CSV,
+    DUE_READ_CONTEXT_FILE_CSV,
     EIGHT_TASKS_CSV,
     GLICKO_CONTRACT_CSV,
     GLICKO_DEFAULT_DATE_CSV,
@@ -140,6 +141,15 @@ def test_unknown_context_in_due_read_is_refused():
     response = _read_due_task_ids(THREE_TASKS_CSV, "2026-01-01", ["not-a-stored-context"])
 
     assert response.status_code == 404
+
+
+def test_due_read_validates_the_context_against_the_named_file():
+    """A dated due read accepts a context stored in the file it names."""
+    response = _read_due_task_ids(
+        THREE_TASKS_CSV, "2026-01-01", ["zz-named-file"], DUE_READ_CONTEXT_FILE_CSV
+    )
+
+    assert response.json() == []
 
 
 def test_due_task_ids_list_only_tasks_due_by_the_date():
