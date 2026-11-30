@@ -562,6 +562,15 @@ def test_contexts_write_returns_the_contexts_sorted(tmp_path):
     assert response.json() == {"id": 2, "contexts": ["casa", "chores"]}
 
 
+def test_contexts_write_is_reported_by_a_later_read(tmp_path):
+    """A written contexts list reads back from the stored task."""
+    csv_path = _copy_fixture(THREE_TASKS_CSV, tmp_path)
+
+    _patch_contexts(csv_path, 2, ["chores"], SHARED_CONTEXTS_CSV)
+
+    assert _read_task_body(csv_path, 2)["contexts"] == ["chores"]
+
+
 @pytest.mark.parametrize(
     "method, path, shape_key",
     [
