@@ -39,14 +39,14 @@ def _context_ids(contexts: list[io.Context]) -> list[str]:
     return sorted(context.id for context in contexts)
 
 
-def _distinct_contexts(context: list[str] | None) -> list[str]:
+def _distinct_contexts(contexts: list[str] | None) -> list[str]:
     """Return the requested context ids without repeats, preserving order."""
-    return list(dict.fromkeys(context or []))
+    return list(dict.fromkeys(contexts or []))
 
 
-def _refuse_empty_contexts(context: list[str] | None) -> None:
-    """Reject a requested context value that is empty."""
-    if any(not context_value for context_value in context or []):
+def _refuse_empty_contexts(contexts: list[str] | None) -> None:
+    """Reject a requested context id that is empty."""
+    if any(not context_id for context_id in contexts or []):
         raise RequestValidationError(
             [{"loc": ("query", "context"), "msg": "Context must not be empty"}]
         )
