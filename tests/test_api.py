@@ -152,6 +152,15 @@ def test_due_read_validates_the_context_against_the_named_file():
     assert response.json() == []
 
 
+def test_due_read_without_a_context_needs_no_context_file(tmp_path):
+    """Verify a dated due read without a context ignores the named context file."""
+    response = _read_due_task_ids(
+        THREE_TASKS_CSV, "2026-01-01", contexts_csv=tmp_path / "absent_contexts.csv"
+    )
+
+    assert response.json() == [5]
+
+
 def test_due_task_ids_list_only_tasks_due_by_the_date():
     """Verify a dated due read lists only the tasks due by that date."""
     response = _read_due_task_ids(THREE_TASKS_CSV, "2026-01-01")
