@@ -23,6 +23,7 @@ from conftest import (
     _patch_description,
     _patch_description_body,
     _patch_starred,
+    CONTEXT_FILTER_TASKS_CSV,
     CONTEXT_TASKS_CSV,
     EIGHT_TASKS_CSV,
     GLICKO_CONTRACT_CSV,
@@ -36,10 +37,6 @@ from conftest import (
     TWO_RATINGS_FROZEN_CSV,
     TASK_2_ORIGINAL_DATES,
     TASK_5_ORIGINAL_DATES,
-)
-
-CONTEXT_FILTER_TASKS_CSV = (
-    "tests/data/acceptance_tasks_views_context_filter_returns_matching_tasks.csv"
 )
 
 

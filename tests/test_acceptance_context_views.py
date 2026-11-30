@@ -2,16 +2,16 @@ from datetime import date
 
 from conftest import (
     SHARED_CONTEXTS_CSV,
+    THREE_TASKS_CSV,
     client,
     _assert_error_response,
     _assert_redirect_to_trailing_slash,
 )
 
-TASKS_CSV = "tests/data/test_three_tasks.csv"
 CONTEXTS_CSV = "tests/data/acceptance_context_views_all_contexts.csv"
 
 
-def _contexts_url(path, contexts_csv=CONTEXTS_CSV, csv=TASKS_CSV):
+def _contexts_url(path, contexts_csv=CONTEXTS_CSV, csv=THREE_TASKS_CSV):
     """Build a context API URL with the optional task and context file parameters."""
     parameters = []
     if csv:

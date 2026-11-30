@@ -1,6 +1,7 @@
 from datetime import date
 
 from conftest import (
+    CONTEXT_FILTER_TASKS_CSV,
     SHARED_CONTEXTS_CSV,
     client,
     _assert_error_response,
@@ -12,7 +13,6 @@ from conftest import (
 )
 
 TASKS_VIEWS_CSV = "tests/data/acceptance_tasks_views_all_tasks.csv"
-CONTEXT_FILTER_CSV = "tests/data/acceptance_tasks_views_context_filter_returns_matching_tasks.csv"
 EMPTY_CONTEXT_FILTER_CSV = "tests/data/acceptance_tasks_views_empty_context_filter_is_rejected.csv"
 UNKNOWN_CONTEXT_FILTER_CSV = (
     "tests/data/acceptance_tasks_views_unknown_context_filter_returns_404.csv"
@@ -99,8 +99,8 @@ def test_undated_due_read_uses_today():
 
 def test_context_filter_returns_matching_tasks():
     """One context selects every task naming it, once each, in file order."""
-    all_task_ids = _read_task_ids(CONTEXT_FILTER_CSV).json()
-    details = _task_details(CONTEXT_FILTER_CSV, all_task_ids)
+    all_task_ids = _read_task_ids(CONTEXT_FILTER_TASKS_CSV).json()
+    details = _task_details(CONTEXT_FILTER_TASKS_CSV, all_task_ids)
     contexts_by_task = _contexts_by_task(details)
     requested_context = "chores"
 
@@ -114,7 +114,7 @@ def test_context_filter_returns_matching_tasks():
         task_id for task_id in expected if len(contexts_by_task[task_id]) > 1
     ]
 
-    response = _read_task_ids(CONTEXT_FILTER_CSV, [requested_context], SHARED_CONTEXTS_CSV)
+    response = _read_task_ids(CONTEXT_FILTER_TASKS_CSV, [requested_context], SHARED_CONTEXTS_CSV)
 
     assert response.status_code == 200
 
