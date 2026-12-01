@@ -2,15 +2,18 @@
 
 name = "task_deletion"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_task_deletion.py exists.
-# Deletion removes the task's row and leaves every other row untouched.
 # A deleted ID is not reserved, because creation still takes max(id) + 1.
 
 [[criteria]]
 description = """
-When a task is deleted, the response returns its ID and a later collection read
-omits it, while every other task keeps its own ID and its relative order.
+Given: the task data holds several tasks
+When: one task is deleted
+Then: the response reports its ID
+And: a later collection read's response omits it while every other task keeps its own ID and
+its relative order
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -19,8 +22,9 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_deleted_task_leaves_t
 
 [[criteria]]
 description = """
-When a task is deleted, a later detail read of its ID returns 404 with an error
-field in the body.
+Given: a task is deleted
+When: its ID is read through the detail route
+Then: the response returns 404 with an error field in the body
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -29,8 +33,10 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_deleted_task_detail_r
 
 [[criteria]]
 description = """
-When a task is deleted, every other row keeps its stored fields, including its
-dates, rating, and rating deviation, so deletion triggers no recalculation.
+Given: the task data holds several tasks with stored dates, ratings, and deviations
+When: one task is deleted
+Then: a later read's response reports every other task with its stored fields unchanged, so
+deletion triggers no recalculation
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -39,8 +45,9 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_deletion_changes_no_o
 
 [[criteria]]
 description = """
-When the task data file holds one task and that task is deleted, the file keeps
-its header and the collection read returns an empty list.
+Given: the task data holds one task
+When: that task is deleted
+Then: a later collection read's response carries an empty list
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -49,8 +56,10 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_deleting_the_only_tas
 
 [[criteria]]
 description = """
-When no task has the given ID, the delete returns 404 with an error field in the
-body, and the task data file does not change.
+Given: no task holds the requested ID
+When: the delete is requested
+Then: the response returns 404 with an error field in the body
+And: a later collection read's response carries the same tasks as before
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -59,8 +68,10 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_deletion_of_an_unknow
 
 [[criteria]]
 description = """
-When the same task is deleted twice, the second request returns 404 and the task
-data file keeps the rows the first request left.
+Given: a task is deleted once
+When: the same task is deleted again
+Then: the second response returns 404
+And: a later collection read's response carries the tasks the first request left
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -69,8 +80,10 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_repeated_deletion_ret
 
 [[criteria]]
 description = """
-When a starred task is deleted, the request returns 200 and the row leaves the
-file, because the star protects only against deferral.
+Given: a task is starred
+When: it is deleted
+Then: the response returns 200
+And: a later collection read's response omits it, because the star protects only against deferral
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -79,8 +92,9 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_a_starred_task_is_del
 
 [[criteria]]
 description = """
-When a task completed on the current date is deleted, the request returns 200,
-because deletion has no completion window.
+Given: a task is completed on the current date
+When: it is deleted
+Then: the response returns 200, because deletion has no completion window
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -89,8 +103,9 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_a_task_completed_toda
 
 [[criteria]]
 description = """
-When a task that belongs to several contexts is deleted, each of those
-contexts' collection reads omit it.
+Given: a task belongs to several contexts
+When: it is deleted
+Then: the collection read's response for each of those contexts omits it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -99,8 +114,9 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_a_task_in_several_con
 
 [[criteria]]
 description = """
-When the newest task is deleted and a task is created, the created task takes
-the deleted ID, because creation still takes max(id) + 1.
+Given: the newest task is deleted
+When: a task is created
+Then: the 201 response reports the deleted ID, because creation still takes max(id) + 1
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -109,8 +125,10 @@ run = "pytest tests/test_acceptance_task_deletion.py::test_creation_reuses_a_del
 
 [[criteria]]
 description = """
-When a request points csv at a different task data file, the delete removes the
-row there and leaves the configured task data file unchanged.
+Given: a second task data file holds a task and the configured file holds another
+When: the delete is requested with csv pointing at the second file
+Then: a later read's response on the second file omits the task
+And: a later read's response on the configured file still carries it
 """
 skip = "Not implemented"
 [criteria.verify]

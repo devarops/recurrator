@@ -2,13 +2,17 @@
 
 name = "task_creation"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_task_creation.py exists.
 
 [[criteria]]
 description = """
-When a task is created, a later read reports it with a recurrence of 14 days and
-a due date equal to the server's current date.
+Given: the task data holds no task with the description
+When: a task is created with that description and a stored context
+Then: a later read's response carries the task with a recurrence of 14 days and a due date
+equal to the server's current date
+And: the response reports latest_done_date and latest_date 14 days before the current date
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -17,8 +21,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_created_task_is_due_t
 
 [[criteria]]
 description = """
-When a task is created, the 201 response carries the full task object: the new
-description and contexts array, and every field GET /api/task/{id} returns.
+Given: the task data holds a description and a stored context
+When: a task is created from them
+Then: the 201 response carries the full task object: the new description and contexts array,
+and every field the task detail response carries
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -27,8 +33,9 @@ run = "pytest tests/test_acceptance_task_creation.py::test_creation_returns_the_
 
 [[criteria]]
 description = """
-When the task data file holds tasks whose highest ID is N, the created task
-takes ID N + 1.
+Given: the task data holds tasks whose highest ID is N
+When: a task is created
+Then: the 201 response reports ID N + 1
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -37,7 +44,9 @@ run = "pytest tests/test_acceptance_task_creation.py::test_created_task_takes_th
 
 [[criteria]]
 description = """
-When the task data file holds no tasks, the first created task takes ID 1.
+Given: the task data holds no tasks
+When: a task is created
+Then: the 201 response reports ID 1
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -46,18 +55,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_first_task_takes_id_o
 
 [[criteria]]
 description = """
-When a task is created, its stored dates are NA, NA, the current date minus 28
-days, and the current date minus 14 days, in that order.
-"""
-skip = "Not implemented"
-[criteria.verify]
-type = "command"
-run = "pytest tests/test_acceptance_task_creation.py::test_creation_seeds_the_dates"
-
-[[criteria]]
-description = """
-When a task is created, it starts unstarred with no skips, a rating of 1500, a
-rating deviation of 350, and a rating date on its last seeded date.
+Given: the context data holds a stored context
+When: a task is created with it
+Then: the 201 response reports the task unstarred with no skips, a rating of 1500, a rating
+deviation of 350, and a rating date 14 days before the current date
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -66,8 +67,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_created_task_starts_n
 
 [[criteria]]
 description = """
-When a task is created with several stored contexts, a later read reports
-exactly those contexts, sorted alphabetically and deduplicated.
+Given: the context data holds several contexts
+When: a task is created with all of them
+Then: a later read's response carries exactly those contexts, sorted alphabetically and
+deduplicated
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -76,8 +79,9 @@ run = "pytest tests/test_acceptance_task_creation.py::test_created_task_keeps_mu
 
 [[criteria]]
 description = """
-When contexts names a stored context that no task uses yet, the creation
-succeeds, because the context data is authoritative.
+Given: the context data names a context that no task uses yet
+When: a task is created with that context
+Then: the 201 response carries it, because the context data is authoritative
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -86,8 +90,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_created_task_can_use_
 
 [[criteria]]
 description = """
-When the description equals the newest task's, the request returns 409 with an
-error message and that task's ID, and the task data file gains no row.
+Given: the newest task holds a description
+When: a task is created with that same description
+Then: the response returns 409 with an error message and that task's ID
+And: a later collection read's response carries one task with that description, not two
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -96,8 +102,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_duplicate_of_the_newe
 
 [[criteria]]
 description = """
-When the description differs from the newest task's only in case, accents, or
-leading and trailing whitespace, the request returns the same 409.
+Given: the newest task's description differs from the requested description only in case,
+accents, or leading and trailing whitespace
+When: a task is created with the requested description
+Then: the response returns the same 409
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -106,8 +114,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_duplicate_comparison_
 
 [[criteria]]
 description = """
-When the description differs from the newest task's only in the whitespace
-inside the text, the request returns the same 409.
+Given: the newest task's description differs from the requested description only in the
+whitespace inside the text
+When: a task is created with the requested description
+Then: the response returns the same 409
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -116,8 +126,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_duplicate_comparison_
 
 [[criteria]]
 description = """
-When the description equals a task's that does not hold the highest ID, the
-request returns 201 and the task data file gains a row.
+Given: a task that does not hold the highest ID holds a description
+When: a task is created with that description
+Then: the response returns 201
+And: a later collection read's response carries a second task with that description
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -126,8 +138,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_duplicate_of_an_older
 
 [[criteria]]
 description = """
-When the description is empty or only whitespace, the request returns 400 with
-an error message and the task data file gains no row.
+Given: the request carries an empty or whitespace-only description
+When: a task is created
+Then: the response returns 400 with an error message
+And: a later collection read's response carries no task for it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -136,8 +150,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_empty_description_is_
 
 [[criteria]]
 description = """
-When the body omits the description or sends a non-string, the request returns
-422 and the task data file gains no row.
+Given: the request omits the description or sends a non-string
+When: a task is created
+Then: the response returns 422
+And: a later collection read's response carries no task for it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -146,8 +162,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_malformed_description
 
 [[criteria]]
 description = """
-When contexts is missing, is not an array, or contains a non-string, the request
-returns 422 and the task data file gains no row.
+Given: contexts is missing, is not an array, or contains a non-string
+When: a task is created
+Then: the response returns 422
+And: a later collection read's response carries no task for it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -156,8 +174,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_malformed_contexts_ar
 
 [[criteria]]
 description = """
-When contexts is empty, the request returns 422 and the task data file gains no
-row, because every task needs at least one context.
+Given: contexts is empty
+When: a task is created
+Then: the response returns 422, because every task needs at least one context
+And: a later collection read's response carries no task for it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -166,8 +186,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_empty_contexts_are_re
 
 [[criteria]]
 description = """
-When contexts names an ID absent from the context data, the request returns 422
-and the task data file gains no row.
+Given: contexts names an ID absent from the context data
+When: a task is created
+Then: the response returns 422
+And: a later collection read's response carries no task for it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -176,8 +198,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_unknown_context_is_re
 
 [[criteria]]
 description = """
-When contexts repeats an ID, the request returns 422 and the task data file
-gains no row.
+Given: contexts repeats an ID
+When: a task is created
+Then: the response returns 422
+And: a later collection read's response carries no task for it
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -186,8 +210,10 @@ run = "pytest tests/test_acceptance_task_creation.py::test_duplicate_contexts_ar
 
 [[criteria]]
 description = """
-When the same request is sent twice, the second returns 409 and the task data
-file holds one row for the description, not two.
+Given: a task is created once
+When: the same request is sent again
+Then: the second response returns 409
+And: a later collection read's response carries one task with that description, not two
 """
 skip = "Not implemented"
 [criteria.verify]

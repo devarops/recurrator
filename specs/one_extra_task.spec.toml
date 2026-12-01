@@ -2,18 +2,21 @@
 
 name = "one_extra_task"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_one_extra_task.py exists.
 # A task is upcoming when its due date falls after the reference date.
 # The extra task is selected only when a dated due read is narrowed to one context.
 
 [[criteria]]
 description = """
-When a dated due read narrowed to one context has at least one and fewer than the
-work-in-progress limit of due tasks, and an upcoming task above the
-long-recurrence threshold belongs to that context, the response contains the
-selected due tasks plus exactly one extra task. The extra task is the upcoming
-task with the earliest due date, with larger recurrence days breaking a tie.
+Given: a dated due read is narrowed to one context with at least one and fewer than the
+work-in-progress limit of due tasks, and an upcoming task above the long-recurrence threshold
+belongs to that context
+When: the dated due read is requested
+Then: the response carries the selected due tasks plus exactly one extra task
+And: the response carries the upcoming task with the earliest due date, with larger recurrence days
+breaking a tie
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -22,9 +25,10 @@ run = "pytest tests/test_acceptance_one_extra_task.py::test_extra_task_when_fewe
 
 [[criteria]]
 description = """
-When a dated due read narrowed to one context has no due tasks, the response
-contains no tasks, even if an upcoming task above the long-recurrence threshold
-belongs to that context.
+Given: a dated due read is narrowed to one context with no due tasks, and an upcoming task above
+the long-recurrence threshold belongs to that context
+When: the dated due read is requested
+Then: the response carries no tasks
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -33,9 +37,10 @@ run = "pytest tests/test_acceptance_one_extra_task.py::test_no_extra_task_when_z
 
 [[criteria]]
 description = """
-When a dated due read narrowed to one context has at least the work-in-progress
-limit of due tasks, the response contains only the WIP-selected due tasks and no
-extra task.
+Given: a dated due read is narrowed to one context with at least the work-in-progress limit of
+due tasks
+When: the dated due read is requested
+Then: the response carries only the WIP-selected due tasks and no extra task
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -44,11 +49,11 @@ run = "pytest tests/test_acceptance_one_extra_task.py::test_no_extra_task_at_lim
 
 [[criteria]]
 description = """
-When a dated due read narrowed to one context has at least one and fewer than the
-work-in-progress limit of due tasks but no upcoming task above the
-long-recurrence threshold belongs to that context, the response contains only
-the due tasks and no extra task, even if an upcoming task at or below the
-threshold exists.
+Given: a dated due read is narrowed to one context with at least one and fewer than the
+work-in-progress limit of due tasks, no upcoming task above the long-recurrence threshold
+belongs to that context, and an upcoming task at or below the threshold exists
+When: the dated due read is requested
+Then: the response carries only the due tasks and no extra task
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -57,9 +62,10 @@ run = "pytest tests/test_acceptance_one_extra_task.py::test_no_extra_task_withou
 
 [[criteria]]
 description = """
-When a dated due read carries more than one context, no extra task is included,
-even if an upcoming task above the long-recurrence threshold belongs to the
-OR-union.
+Given: a dated due read carries more than one context and an upcoming task above the
+long-recurrence threshold belongs to the OR-union
+When: the dated due read is requested
+Then: the response carries no extra task
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -68,8 +74,10 @@ run = "pytest tests/test_acceptance_one_extra_task.py::test_no_extra_task_for_mu
 
 [[criteria]]
 description = """
-When the extra task is included, its contexts array contains the requested
-context, it is not due, and its skip_count and skip_date remain unchanged.
+Given: a dated due read narrowed to one context includes the extra task
+When: the dated due read is requested
+Then: the response carries the extra task with the requested context in its contexts array
+And: the response reports the extra task as not due, with its skip_count and skip_date unchanged
 """
 skip = "Not implemented"
 [criteria.verify]

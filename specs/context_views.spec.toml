@@ -2,14 +2,15 @@
 
 name = "context_views"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_context_views.py exists.
 
 [[criteria]]
 description = """
-When the context data holds several contexts, a read of the context collection
-returns every context ID from the context data, sorted alphabetically, including
-a context that no task names.
+Given: the context data holds several contexts, including a context that no task names
+When: the context collection is read
+Then: the response carries every context ID from the context data, sorted alphabetically
 """
 [criteria.verify]
 type = "command"
@@ -17,8 +18,9 @@ run = "pytest tests/test_acceptance_context_views.py::test_all_contexts_are_list
 
 [[criteria]]
 description = """
-When a request points contexts_csv at a different context file, the context
-collection returns that file's context IDs rather than the configured file's.
+Given: the configured context file holds one set of context IDs and a second file holds another
+When: the context collection is read with contexts_csv pointing at the second file
+Then: the response carries the second file's context IDs rather than the configured file's
 """
 [criteria.verify]
 type = "command"
@@ -26,9 +28,9 @@ run = "pytest tests/test_acceptance_context_views.py::test_contexts_csv_selects_
 
 [[criteria]]
 description = """
-When a context has at least one task due on or before the reference date, a
-dated due read of the context collection includes it, and excludes every
-context with no due task.
+Given: one context has at least one task due on or before the reference date and another has none
+When: the dated due read of the context collection is requested for that date
+Then: the response carries the context with a due task and omits every context with no due task
 """
 [criteria.verify]
 type = "command"
@@ -36,8 +38,9 @@ run = "pytest tests/test_acceptance_context_views.py::test_due_contexts_are_list
 
 [[criteria]]
 description = """
-When the due read carries no date, it returns the same contexts as the due read
-for today's date in America/Los_Angeles.
+Given: the context data holds tasks and contexts
+When: the due collection is read without a date
+Then: the response carries the same contexts as the due read for today's date in America/Los_Angeles
 """
 [criteria.verify]
 type = "command"
@@ -45,8 +48,10 @@ run = "pytest tests/test_acceptance_context_views.py::test_undated_due_read_uses
 
 [[criteria]]
 description = """
-When the due read omits the trailing slash, the response redirects to the due
-collection with the trailing slash and does not list context names.
+Given: the due collection route is requested without its trailing slash
+When: the request is sent
+Then: the response redirects to the due collection with the trailing slash
+And: the response carries no context names
 """
 [criteria.verify]
 type = "command"
@@ -54,9 +59,10 @@ run = "pytest tests/test_acceptance_context_views.py::test_due_read_without_trai
 
 [[criteria]]
 description = """
-When one context is read through its detail route, the response carries its
-ID, display name, description, and every scope it names, with the scopes sorted
-alphabetically and deduplicated.
+Given: a context names several scopes, with a repeated scope
+When: the context is read through its detail route
+Then: the response carries its ID, display name, description, and every scope it names
+And: the response carries the scopes sorted alphabetically and deduplicated
 """
 [criteria.verify]
 type = "command"
@@ -64,8 +70,9 @@ run = "pytest tests/test_acceptance_context_views.py::test_context_detail_report
 
 [[criteria]]
 description = """
-When a context has no tasks, its detail route still returns the context and
-its scopes, because the context data is authoritative.
+Given: a context has no tasks
+When: the context is read through its detail route
+Then: the response still carries the context and its scopes, because the context data is authoritative
 """
 [criteria.verify]
 type = "command"
@@ -73,8 +80,9 @@ run = "pytest tests/test_acceptance_context_views.py::test_context_detail_lists_
 
 [[criteria]]
 description = """
-When the context is absent from the context data, the detail route returns 404
-with an error message.
+Given: the requested context is absent from the context data
+When: the context detail route is read
+Then: the response returns 404 with an error message
 """
 [criteria.verify]
 type = "command"
@@ -82,9 +90,10 @@ run = "pytest tests/test_acceptance_context_views.py::test_unknown_context_retur
 
 [[criteria]]
 description = """
-When the detail route omits the trailing slash, the response redirects with 307
-to the detail route with the trailing slash and does not return the context
-object.
+Given: the context detail route is requested without its trailing slash
+When: the request is sent
+Then: the response redirects with 307 to the detail route with the trailing slash
+And: the response carries no context object
 """
 [criteria.verify]
 type = "command"

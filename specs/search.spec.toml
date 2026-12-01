@@ -2,14 +2,16 @@
 
 name = "search"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_search.py exists.
 
 [[criteria]]
 description = """
-When the search read omits the trailing slash, the response redirects with 307
-to the search collection with the trailing slash and does not return task
-objects.
+Given: the search read omits its trailing slash
+When: the request is sent
+Then: the response redirects with 307 to the search collection with the trailing slash
+And: the response carries no task objects
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -18,7 +20,9 @@ run = "pytest tests/test_acceptance_search.py::test_search_without_trailing_slas
 
 [[criteria]]
 description = """
-When the query appears in a description, the search returns that task.
+Given: a task's description contains the query
+When: the search collection is read with that query
+Then: the response carries that task
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -27,8 +31,9 @@ run = "pytest tests/test_acceptance_search.py::test_query_matches_a_description"
 
 [[criteria]]
 description = """
-When a word of eight or more letters carries one transposition, the search
-still returns the task, because the similarity stays above the 80 cutoff.
+Given: a word of eight or more letters in a description carries one transposition
+When: the search collection is read with that word
+Then: the response still carries the task, because the similarity stays above the 80 cutoff
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -37,7 +42,9 @@ run = "pytest tests/test_acceptance_search.py::test_one_typo_still_matches"
 
 [[criteria]]
 description = """
-When the query is unrelated to every description, the search returns no tasks.
+Given: the query is unrelated to every description
+When: the search collection is read with that query
+Then: the response carries no tasks
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -46,8 +53,9 @@ run = "pytest tests/test_acceptance_search.py::test_unrelated_query_returns_noth
 
 [[criteria]]
 description = """
-When the query matches a context ID, display name, or scope but no description,
-the search returns no tasks, because only descriptions are matched.
+Given: the query matches a context ID, display name, or scope but no description
+When: the search collection is read with that query
+Then: the response carries no tasks, because only descriptions are matched
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -56,8 +64,10 @@ run = "pytest tests/test_acceptance_search.py::test_context_names_are_not_matche
 
 [[criteria]]
 description = """
-When the query differs from a description only in case, accents, or the amount
-of whitespace between words, the search returns that task.
+Given: the query differs from a description only in case, accents, or the amount of whitespace
+between words
+When: the search collection is read with that query
+Then: the response carries that task
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -66,7 +76,9 @@ run = "pytest tests/test_acceptance_search.py::test_case_accents_and_whitespace_
 
 [[criteria]]
 description = """
-When the query is missing, the search returns the first 20 tasks in file order.
+Given: the search read omits the query
+When: the search collection is read
+Then: the response carries the first 20 tasks in file order
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -75,7 +87,9 @@ run = "pytest tests/test_acceptance_search.py::test_missing_query_returns_first_
 
 [[criteria]]
 description = """
-When the query is missing and page is 2, the search returns the next 20 tasks.
+Given: the search read omits the query and asks for page 2
+When: the search collection is read
+Then: the response carries the next 20 tasks
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -84,7 +98,9 @@ run = "pytest tests/test_acceptance_search.py::test_second_page_continues_the_li
 
 [[criteria]]
 description = """
-When the query is missing and a limit is given, each page holds that many tasks.
+Given: the search read omits the query and gives a limit
+When: the search collection is read
+Then: each page response carries that many tasks
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -93,8 +109,9 @@ run = "pytest tests/test_acceptance_search.py::test_limit_sets_the_page_size"
 
 [[criteria]]
 description = """
-When the query is missing and the page lies past the last one, the search
-returns an empty list.
+Given: the search read omits the query and asks for a page past the last one
+When: the search collection is read
+Then: the response carries an empty list
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -103,7 +120,9 @@ run = "pytest tests/test_acceptance_search.py::test_page_past_the_end_is_empty"
 
 [[criteria]]
 description = """
-When limit or page is not an integer or is less than 1, the search returns 422.
+Given: limit or page is not an integer or is less than 1
+When: the search collection is read
+Then: the response returns 422
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -112,8 +131,9 @@ run = "pytest tests/test_acceptance_search.py::test_invalid_pagination_is_reject
 
 [[criteria]]
 description = """
-When the query is present and limit and page are valid, both have no effect and
-every match is returned.
+Given: the query is present and limit and page are valid
+When: the search collection is read
+Then: the response carries every match, because both have no effect
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -122,8 +142,9 @@ run = "pytest tests/test_acceptance_search.py::test_pagination_is_ignored_with_a
 
 [[criteria]]
 description = """
-When the query is present but empty, the search returns 400 with an error
-message.
+Given: the query is present but empty
+When: the search collection is read
+Then: the response returns 400 with an error message
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -132,8 +153,9 @@ run = "pytest tests/test_acceptance_search.py::test_empty_query_is_rejected"
 
 [[criteria]]
 description = """
-When the query is shorter than three characters after trimming, the search
-returns 400 with an error message.
+Given: the query is shorter than three characters after trimming
+When: the search collection is read
+Then: the response returns 400 with an error message
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -142,8 +164,9 @@ run = "pytest tests/test_acceptance_search.py::test_short_query_is_rejected"
 
 [[criteria]]
 description = """
-When several tasks match, the search returns them by descending similarity,
-ties in file order.
+Given: several tasks match the query
+When: the search collection is read
+Then: the response carries them by descending similarity, with ties in file order
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -152,8 +175,9 @@ run = "pytest tests/test_acceptance_search.py::test_matches_are_ranked_by_simila
 
 [[criteria]]
 description = """
-When a task matches, the response carries the full task object, including its
-contexts array.
+Given: a task matches the query
+When: the search collection is read
+Then: the response carries the full task object, including its contexts array
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -162,8 +186,9 @@ run = "pytest tests/test_acceptance_search.py::test_results_carry_full_task_obje
 
 [[criteria]]
 description = """
-When a matching task belongs to several contexts, its search result reports
-them in a sorted, deduplicated contexts array.
+Given: a matching task belongs to several contexts
+When: the search collection is read
+Then: the response carries each result's contexts array sorted and deduplicated
 """
 skip = "Not implemented"
 [criteria.verify]

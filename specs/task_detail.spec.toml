@@ -2,14 +2,16 @@
 
 name = "task_detail"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_task_detail.py exists.
 
 [[criteria]]
 description = """
-When a task whose skip date falls after its fourth stored completion date is
-read, latest_done_date equals the fourth date and latest_date equals the skip
-date.
+Given: a task's skip date falls after its fourth completion date
+When: the task detail is read
+Then: the response reports latest_done_date equal to the fourth date and latest_date equal to
+the skip date
 """
 [criteria.verify]
 type = "command"
@@ -17,8 +19,9 @@ run = "pytest tests/test_acceptance_task_detail.py::test_detail_reports_last_com
 
 [[criteria]]
 description = """
-When a later skip date moves latest_date forward, latest_done_date still equals
-the last completion date.
+Given: a later skip date moves latest_date forward
+When: the task detail is read
+Then: the response still reports latest_done_date equal to the last completion date
 """
 [criteria.verify]
 type = "command"
@@ -26,8 +29,9 @@ run = "pytest tests/test_acceptance_task_detail.py::test_last_completion_ignores
 
 [[criteria]]
 description = """
-When a task is completed, the response includes the new latest_done_date, equal
-to the completion date.
+Given: a task is due
+When: the task is completed
+Then: the completion response carries the new latest_done_date, equal to the completion date
 """
 [criteria.verify]
 type = "command"
@@ -35,8 +39,9 @@ run = "pytest tests/test_acceptance_task_detail.py::test_completion_returns_last
 
 [[criteria]]
 description = """
-When a task belongs to one context, its detail reports a one-element contexts
-array holding that context ID.
+Given: a task belongs to one context
+When: its detail is read
+Then: the response carries a one-element contexts array holding that context ID
 """
 [criteria.verify]
 type = "command"
@@ -44,8 +49,9 @@ run = "pytest tests/test_acceptance_task_detail.py::test_detail_reports_a_single
 
 [[criteria]]
 description = """
-When a task belongs to several contexts, its detail reports them in a sorted,
-deduplicated contexts array.
+Given: a task belongs to several contexts
+When: its detail is read
+Then: the response carries them in a sorted, deduplicated contexts array
 """
 [criteria.verify]
 type = "command"

@@ -2,12 +2,15 @@
 
 name = "glicko"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_glicko.py exists.
 
 [[criteria]]
 description = """
-When a task is read or completed, rating and rating deviation are integers.
+Given: a task holds a rating and a rating deviation
+When: the task is read or completed
+Then: the response reports rating and rating deviation as integers
 """
 [criteria.verify]
 type = "command"
@@ -15,10 +18,13 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_integer_contract"
 
 [[criteria]]
 description = """
-When four tasks are due in one context and one is completed, the completed
-task loses rating, the other three change, a task in the same context that is
-not yet due keeps its rating, and a task that shares no context with the
-completed task keeps its too.
+Given: four tasks are due in one context, a task in the same context is not yet due, and
+another task shares no context with them
+When: one of the four due tasks is completed
+Then: the response reports a lower rating for the completed task and changed ratings for the
+other three
+And: a later read's response reports an unchanged rating for the task in the same context and
+for the task that shares no context
 """
 [criteria.verify]
 type = "command"
@@ -26,8 +32,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_four_tasks"
 
 [[criteria]]
 description = """
-When four tasks are due and a fifth task that is not yet due is completed, all
-five take part in the event and all five ratings change.
+Given: four tasks are due and a fifth task is not yet due
+When: the fifth task is completed
+Then: the response reports a new rating for all five, because all five take part in the event
 """
 [criteria.verify]
 type = "command"
@@ -35,7 +42,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_early_completion"
 
 [[criteria]]
 description = """
-When a context holds a single due task, completing it changes its rating.
+Given: a context holds a single due task
+When: that task is completed
+Then: the response reports a changed rating for it
 """
 [criteria.verify]
 type = "command"
@@ -43,8 +52,12 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_solo_completion"
 
 [[criteria]]
 description = """
-When two participants play, the stored results match a simultaneous update
-rather than a sequential one.
+Given: two participants hold different ratings
+When: one participant is completed
+Then: the response reports the completed participant's rating and deviation as a simultaneous
+update rather than a sequential one
+And: a later read's response reports the opponent's rating and deviation from the same
+simultaneous update
 """
 [criteria.verify]
 type = "command"
@@ -52,8 +65,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_simultaneous_update"
 
 [[criteria]]
 description = """
-When a task is completed in one context, a task that shares no context with it
-keeps its rating.
+Given: a task is due in one context and another task shares no context with it
+When: the due task is completed
+Then: a later read's response reports an unchanged rating for the task that shares no context
 """
 [criteria.verify]
 type = "command"
@@ -61,9 +75,12 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_context_isolation"
 
 [[criteria]]
 description = """
-When a completed task belongs to two contexts, every due task that shares at
-least one of those contexts takes part in one event, and a task that shares both
-contexts participates once.
+Given: a due task belongs to two contexts, a due task shares at least one of those contexts, and
+another due task shares both
+When: the task with two contexts is completed
+Then: the response reports a changed rating for every due task that shares at least one of the
+two contexts
+And: a later read's response reports that the task sharing both contexts participated once
 """
 [criteria.verify]
 type = "command"
@@ -71,8 +88,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_shared_context_event"
 
 [[criteria]]
 description = """
-When a completed task belongs to two contexts and a due task shares only the
-second context, that task's rating changes.
+Given: a due task belongs to two contexts and another due task shares only the second
+When: the task with two contexts is completed
+Then: the response reports a changed rating for the task that shares only the second context
 """
 [criteria.verify]
 type = "command"
@@ -80,8 +98,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_second_context_partic
 
 [[criteria]]
 description = """
-When a completed task belongs to two contexts and two due tasks share no context
-with it, both keep their ratings.
+Given: a due task belongs to two contexts and two due tasks share no context with it
+When: the task with two contexts is completed
+Then: a later read's response reports unchanged ratings for both tasks
 """
 [criteria.verify]
 type = "command"
@@ -89,9 +108,10 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_shared_context_isolat
 
 [[criteria]]
 description = """
-When two otherwise identical tasks have last updates a year apart, reading
-both at the same reference date shows the older task with the larger rating
-deviation, and both stay within 45 and 500.
+Given: two otherwise identical tasks have last updates a year apart
+When: both are read at the same reference date
+Then: the response reports the older task with the larger rating deviation
+And: the response reports both deviations within 45 and 500
 """
 [criteria.verify]
 type = "command"
@@ -99,8 +119,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_inactivity_growth"
 
 [[criteria]]
 description = """
-When a task anchored at rating deviation 350 is read one year after its rating
-date, its rating deviation is 362.
+Given: a task is anchored at rating deviation 350
+When: it is read one year after its rating date
+Then: the response reports a rating deviation of 362
 """
 [criteria.verify]
 type = "command"
@@ -108,8 +129,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_deviation_growth"
 
 [[criteria]]
 description = """
-When a task is read without a date, its rating deviation equals the value
-returned when the same task is read with today as the date.
+Given: a task is read once without a date and once with today as the date
+When: both reads are requested
+Then: the response reports the same rating deviation in both
 """
 [criteria.verify]
 type = "command"
@@ -117,8 +139,9 @@ run = "pytest tests/test_acceptance_glicko.py::test_glicko_default_date_projecti
 
 [[criteria]]
 description = """
-When a task is completed, reading it without a date returns the same rating
-deviation as the completion response.
+Given: a task is completed
+When: it is read without a date
+Then: the response reports the same rating deviation as the completion response
 """
 [criteria.verify]
 type = "command"

@@ -49,6 +49,8 @@ Red → Fail (commit failing test) → Green (make it pass, commit) → Refactor
 
 `specs/*.spec.toml` holds the qed criteria; each names one user-observable HTTP API scenario and a pytest command. A criterion carries `skip = "Not implemented"` until its test in `tests/test_acceptance_*.py` exists.
 
+Each description is BDD-shaped prose: one `Given:`, one `When:`, one or more `Then:`, and `And:` continuing `Given:` or `Then:` but never `When:`. Every line of the `Then:` section names an artifact of the public interface under `/api` — a response, status, HTTP code, body, field, header, schema, or the OpenAPI document. `src/check_specs.py` enforces the shape and its vocabulary from `make check`; write each criterion to pass it.
+
 ## Commit emoji prefixes
 
 🛑🧪 (Red), ✅🧪 (Green), ♻️ (refactor), 📝 (docs), 👾 (mutmut config), 🏹👾 (mutant hunting), 👷 (CI).

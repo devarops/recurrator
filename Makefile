@@ -28,11 +28,15 @@ define lint
 endef
 
 check: check_test_data
+	python src/check_specs.py
 	black --check --line-length 100 ${module}
+	black --check --line-length 100 src
 	black --check --line-length 100 tests
 	flake8 --max-line-length 100 ${module}
+	flake8 --max-line-length 100 src
 	flake8 --max-line-length 100 tests
 	mypy ${module}
+	mypy src
 	mypy tests
 
 check_data: check_test_data check_production_data
@@ -58,6 +62,7 @@ coverage: setup
 
 format:
 	black --line-length 100 ${module}
+	black --line-length 100 src
 	black --line-length 100 tests
 
 install: recurrator/_config.py

@@ -2,13 +2,16 @@
 
 name = "task_edits"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_task_edits.py exists.
 
 [[criteria]]
 description = """
-When a task is starred, the response returns its ID and the new flag, and a
-later read reports the task as starred.
+Given: the task data holds a task that is not starred
+When: the starred flag is written as true
+Then: the response returns its ID and the new flag
+And: a later read's response reports the task as starred
 """
 [criteria.verify]
 type = "command"
@@ -16,8 +19,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_starred_task_is_reported
 
 [[criteria]]
 description = """
-When the same starred value is written twice, both writes return 200 with the
-same confirmation subset.
+Given: a task's starred flag is written twice with the same value
+When: both writes complete
+Then: each response returns 200 with the same confirmation subset
 """
 [criteria.verify]
 type = "command"
@@ -25,8 +29,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_starring_is_idempotent"
 
 [[criteria]]
 description = """
-When no task has the given ID, the starred write returns 404 with an error
-field in the body.
+Given: no task holds the requested ID
+When: the starred flag is written
+Then: the response returns 404 with an error field in the body
 """
 [criteria.verify]
 type = "command"
@@ -34,9 +39,10 @@ run = "pytest tests/test_acceptance_task_edits.py::test_star_unknown_task_return
 
 [[criteria]]
 description = """
-When the body omits the starred flag or sends a non-boolean, the write returns
-422 with an error field in the body, and a later read reports the previous
-value.
+Given: the body omits the starred flag or sends a non-boolean
+When: the starred flag is written
+Then: the response returns 422 with an error field in the body
+And: a later read's response reports the previous value
 """
 [criteria.verify]
 type = "command"
@@ -44,8 +50,10 @@ run = "pytest tests/test_acceptance_task_edits.py::test_malformed_starred_body_i
 
 [[criteria]]
 description = """
-When a description is written, the response returns its ID and the new text,
-and a later read reports the text unchanged, markdown included.
+Given: a task holds a description
+When: a new description with markdown and line breaks is written
+Then: the response returns its ID and the new text
+And: a later read's response reports the text unchanged, markdown included
 """
 [criteria.verify]
 type = "command"
@@ -53,8 +61,10 @@ run = "pytest tests/test_acceptance_task_edits.py::test_description_is_written_v
 
 [[criteria]]
 description = """
-When the description is empty or only whitespace, the write returns 400 with an
-error field in the body, and a later read reports the previous text.
+Given: the requested description is empty or only whitespace
+When: the description is written
+Then: the response returns 400 with an error field in the body
+And: a later read's response reports the previous text
 """
 [criteria.verify]
 type = "command"
@@ -62,8 +72,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_empty_description_is_rej
 
 [[criteria]]
 description = """
-When no task has the given ID, the description write returns 404 with an error
-field in the body.
+Given: no task holds the requested ID
+When: the description is written
+Then: the response returns 404 with an error field in the body
 """
 [criteria.verify]
 type = "command"
@@ -71,9 +82,10 @@ run = "pytest tests/test_acceptance_task_edits.py::test_description_unknown_task
 
 [[criteria]]
 description = """
-When the body omits the description or sends a non-string, the write returns
-422 with an error field in the body, and a later read reports the previous
-text.
+Given: the body omits the description or sends a non-string
+When: the description is written
+Then: the response returns 422 with an error field in the body
+And: a later read's response reports the previous text
 """
 [criteria.verify]
 type = "command"
@@ -81,9 +93,10 @@ run = "pytest tests/test_acceptance_task_edits.py::test_malformed_description_bo
 
 [[criteria]]
 description = """
-When the description has non-whitespace text with leading or trailing
-whitespace, the response returns that exact text, and a later read
-reports it unchanged.
+Given: the requested description has non-whitespace text with leading or trailing whitespace
+When: the description is written
+Then: the response returns that exact text
+And: a later read's response reports it unchanged
 """
 [criteria.verify]
 type = "command"
@@ -91,8 +104,10 @@ run = "pytest tests/test_acceptance_task_edits.py::test_description_whitespace_i
 
 [[criteria]]
 description = """
-When the description contains the two characters backslash and n, the response
-returns those exact characters, and a later read reports them unchanged.
+Given: the requested description contains the two characters backslash and n
+When: the description is written
+Then: the response returns those exact characters
+And: a later read's response reports them unchanged
 """
 [criteria.verify]
 type = "command"
@@ -100,8 +115,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_backslash_and_n_are_ordi
 
 [[criteria]]
 description = """
-When no task has the given ID and the description is empty or only
-whitespace, the write returns 404 with an error field in the body.
+Given: no task holds the requested ID and the description is empty or only whitespace
+When: the description is written
+Then: the response returns 404 with an error field in the body
 """
 [criteria.verify]
 type = "command"
@@ -109,9 +125,11 @@ run = "pytest tests/test_acceptance_task_edits.py::test_unknown_task_takes_prece
 
 [[criteria]]
 description = """
-When contexts are written, the response returns the task ID and the new
-contexts, sorted alphabetically and deduplicated, and a later read reports the
-same contexts.
+Given: a task holds contexts
+When: new contexts are written, including a repeat
+Then: the response returns the task ID and the new contexts, sorted alphabetically and
+deduplicated
+And: a later read's response reports the same contexts
 """
 [criteria.verify]
 type = "command"
@@ -119,8 +137,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_contexts_are_written"
 
 [[criteria]]
 description = """
-When contexts names a stored context that no task uses, the write succeeds,
-because the context data is authoritative.
+Given: the context data names a context that no task uses
+When: contexts are written with it
+Then: the response returns 200 and the new contexts, because the context data is authoritative
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -129,8 +148,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_contexts_write_accepts_a
 
 [[criteria]]
 description = """
-When the same contexts are written twice, both writes return 200 with the same
-confirmation subset.
+Given: the same contexts are written twice
+When: both writes complete
+Then: each response returns 200 with the same confirmation subset
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -139,8 +159,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_context_write_is_idempot
 
 [[criteria]]
 description = """
-When no task has the given ID, the contexts write returns 404 with an error
-field in the body.
+Given: no task holds the requested ID
+When: contexts are written
+Then: the response returns 404 with an error field in the body
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -149,9 +170,11 @@ run = "pytest tests/test_acceptance_task_edits.py::test_contexts_unknown_task_re
 
 [[criteria]]
 description = """
-When contexts is missing, is not an array, contains a non-string, is empty,
-repeats a context, or names no stored context, the write returns 422 with an
-error field in the body, and a later read reports the previous contexts.
+Given: contexts is missing, is not an array, contains a non-string, is empty, repeats a
+context, or names no stored context
+When: contexts are written
+Then: the response returns 422 with an error field in the body
+And: a later read's response reports the previous contexts
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -160,8 +183,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_invalid_contexts_are_rej
 
 [[criteria]]
 description = """
-When the body omits contexts or sends a non-array, the write returns 422 even
-when no task has the given ID.
+Given: the body omits contexts or sends a non-array and no task holds the requested ID
+When: contexts are written
+Then: the response returns 422
 """
 skip = "Not implemented"
 [criteria.verify]
@@ -170,8 +194,9 @@ run = "pytest tests/test_acceptance_task_edits.py::test_malformed_contexts_body_
 
 [[criteria]]
 description = """
-When no task has the given ID and the contexts list is empty, the write returns
-404 with an error field in the body.
+Given: no task holds the requested ID and the contexts list is empty
+When: contexts are written
+Then: the response returns 404 with an error field in the body
 """
 skip = "Not implemented"
 [criteria.verify]

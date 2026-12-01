@@ -2,13 +2,15 @@
 
 name = "tasks_views"
 
-# Every criterion is a scenario a user can observe through the HTTP API.
+# Each criterion is BDD-shaped prose, observable through the HTTP API:
+# one Given:, one When:, one or more Then:, and And: never continues When:.
 # Each one stays skipped until its test in tests/test_acceptance_tasks_views.py exists.
 
 [[criteria]]
 description = """
-When the task file holds several tasks, a read of the task collection returns
-every task ID in file order, including a task that is not yet due.
+Given: the task data holds several tasks, including one that is not yet due
+When: the task collection is read
+Then: the response carries every task ID in file order
 """
 [criteria.verify]
 type = "command"
@@ -16,8 +18,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_all_tasks_are_listed"
 
 [[criteria]]
 description = """
-When a task is due on or before the reference date, a dated due read of the task
-collection returns its ID, and no ID whose due date is later.
+Given: a task is due on or before the reference date
+When: the dated due read of the task collection is requested for that date
+Then: the response carries its ID and no ID whose due date is later
 """
 [criteria.verify]
 type = "command"
@@ -25,8 +28,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_due_tasks_are_listed_fo
 
 [[criteria]]
 description = """
-When the due read carries no date, it returns the same IDs as the due read for
-today's date in America/Los_Angeles.
+Given: the due read carries no date
+When: the undated due collection is read
+Then: the response carries the same IDs as the due read for today's date in America/Los_Angeles
 """
 [criteria.verify]
 type = "command"
@@ -34,8 +38,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_undated_due_read_uses_t
 
 [[criteria]]
 description = """
-When the due read omits the trailing slash, the response redirects to the due
-collection with the trailing slash and does not list task IDs.
+Given: the due read omits the trailing slash
+When: the request is sent
+Then: the response redirects to the due collection with the trailing slash
+And: the response carries no task IDs
 """
 [criteria.verify]
 type = "command"
@@ -43,8 +49,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_due_read_without_traili
 
 [[criteria]]
 description = """
-When one context is requested, the task collection returns every task whose
-contexts array contains it, in file order.
+Given: one context is requested
+When: the task collection is read
+Then: the response carries every task whose contexts array contains it, in file order
 """
 [criteria.verify]
 type = "command"
@@ -52,9 +59,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_context_filter_returns_
 
 [[criteria]]
 description = """
-When several contexts are requested, the task collection returns every task
-whose contexts array contains at least one of them, once each, in file order, so
-the values combine with OR.
+Given: several contexts are requested
+When: the task collection is read
+Then: the response carries every task whose contexts array contains at least one of them, once
+each, in file order, so the values combine with OR
 """
 [criteria.verify]
 type = "command"
@@ -62,8 +70,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_multiple_contexts_are_u
 
 [[criteria]]
 description = """
-When the same context appears more than once, the response equals the response
-with that context once, because repeated values collapse.
+Given: the same context appears more than once in a read
+When: its response is compared with the read that carries that context once
+Then: the response with the repeat equals the response with that context once, because repeated
+values collapse
 """
 [criteria.verify]
 type = "command"
@@ -71,8 +81,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_duplicate_contexts_coll
 
 [[criteria]]
 description = """
-When the requested context is stored in the context data but no task names it,
-the task collection returns an empty list rather than 404.
+Given: the requested context is stored in the context data but no task names it
+When: the task collection is read
+Then: the response carries an empty list rather than 404
 """
 [criteria.verify]
 type = "command"
@@ -80,8 +91,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_unused_context_filter_i
 
 [[criteria]]
 description = """
-When a requested context is absent from the context data, the task collection
-returns 404 with an error message.
+Given: the requested context is absent from the context data
+When: the task collection is read
+Then: the response returns 404 with an error message
 """
 [criteria.verify]
 type = "command"
@@ -89,8 +101,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_unknown_context_filter_
 
 [[criteria]]
 description = """
-When a requested context value is empty, the task collection returns 422 with an
-error message.
+Given: a requested context value is empty
+When: the task collection is read
+Then: the response returns 422 with an error message
 """
 [criteria.verify]
 type = "command"
@@ -98,8 +111,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_empty_context_filter_is
 
 [[criteria]]
 description = """
-When a dated due read carries no context, it returns every due task in file
-order and changes no skip count or skip date.
+Given: a dated due read carries no context
+When: the dated due read is requested
+Then: the response carries every due task in file order
+And: a later read's response reports each task's skip count and skip date unchanged
 """
 [criteria.verify]
 type = "command"
@@ -107,8 +122,9 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_no_context_due_read_is_
 
 [[criteria]]
 description = """
-When a dated due read carries no context, it returns the due tasks even when the
-context data file it names does not exist.
+Given: a dated due read carries no context and names a context data file that does not exist
+When: the dated due read is requested
+Then: the response carries the due tasks
 """
 [criteria.verify]
 type = "command"
@@ -116,9 +132,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_no_context_due_read_nee
 
 [[criteria]]
 description = """
-When a dated due read repeats one context, the repeated value collapses, so the
-request applies the single-context work-in-progress rules rather than the
-multiple-context read-only rule.
+Given: a dated due read repeats one context
+When: the dated due read is requested
+Then: the response equals the response with that context once, so the single-context
+work-in-progress rules apply rather than the multiple-context read-only rule
 """
 [criteria.verify]
 type = "command"
@@ -126,8 +143,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_duplicate_contexts_coll
 
 [[criteria]]
 description = """
-When a dated due read carries a context absent from the context data, it returns
-404 with an error message and changes no skip count or skip date.
+Given: a dated due read carries a context absent from the context data
+When: the dated due read is requested
+Then: the response returns 404 with an error message
+And: a later read's response reports each task's skip count and skip date unchanged
 """
 [criteria.verify]
 type = "command"
@@ -135,8 +154,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_unknown_context_in_due_
 
 [[criteria]]
 description = """
-When a dated due read names the context data file, it validates the requested
-context against that file instead of the default.
+Given: a second context data file holds the requested context and the configured file does not
+When: the dated due read names the second file
+Then: the response validates the requested context against it and carries the due tasks rather
+than 404
 """
 [criteria.verify]
 type = "command"
@@ -144,8 +165,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_due_read_names_the_cont
 
 [[criteria]]
 description = """
-When a dated due read carries an empty context value, it returns 422 with an
-error message and changes no skip count or skip date.
+Given: a dated due read carries an empty context value
+When: the dated due read is requested
+Then: the response returns 422 with an error message
+And: a later read's response reports each task's skip count and skip date unchanged
 """
 [criteria.verify]
 type = "command"
@@ -153,10 +176,13 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_empty_context_in_due_re
 
 [[criteria]]
 description = """
-When a dated due read is narrowed to one context with more due tasks than its
-available work-in-progress slots, it returns exactly as many tasks as there are
-slots, all from that context, and omits the deferred tasks. A starred task is
-never deferred, and a task with more skips is chosen before one with fewer.
+Given: a dated due read is narrowed to one context with more due tasks than its available
+work-in-progress slots, including a starred task and tasks with different skip counts
+When: the dated due read is requested
+Then: the response carries exactly as many tasks as there are slots, all from that context, and
+omits the deferred tasks
+And: the response never defers a starred task and prefers a task with more skips over one with
+fewer
 """
 [criteria.verify]
 type = "command"
@@ -164,9 +190,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_due_tasks_are_prioritiz
 
 [[criteria]]
 description = """
-When a dated due read narrowed to one context defers the surplus, each deferred
-non-starred task gains one skip count and its skip date becomes the reference
-date.
+Given: a dated due read is narrowed to one context and defers the surplus
+When: the dated due read is requested
+Then: a later read's response reports each deferred non-starred task with one more skip count
+and a skip date equal to the reference date
 """
 [criteria.verify]
 type = "command"
@@ -174,9 +201,10 @@ run = "pytest tests/test_acceptance_tasks_views.py::test_deferred_tasks_are_skip
 
 [[criteria]]
 description = """
-When a dated due read carries more than one context, it returns the OR-union of
-the due tasks, deduplicated and in file order, and changes no skip count or skip
-date.
+Given: a dated due read carries more than one context
+When: the dated due read is requested
+Then: the response carries the OR-union of the due tasks, deduplicated and in file order
+And: a later read's response reports each task's skip count and skip date unchanged
 """
 [criteria.verify]
 type = "command"
