@@ -6,6 +6,7 @@ from conftest import (
     GLICKO_DEFAULT_DATE_CSV,
     GLICKO_INACTIVITY_CSV,
     GLICKO_SOLO_CSV,
+    SHARED_CONTEXTS_CSV,
     _copy_fixture,
     _read_task_body,
     _complete,
@@ -125,7 +126,7 @@ def test_glicko_solo_completion(tmp_path):
     csv_path = _copy_fixture(GLICKO_SOLO_CSV, tmp_path)
     reference_date = "2026-11-08"
 
-    context_before = _read_context_task_ids(csv_path, "chores", reference_date)
+    context_before = _read_context_task_ids(csv_path, "chores", reference_date, SHARED_CONTEXTS_CSV)
     assert context_before.status_code == 200
     assert context_before.json() == [1]
 
@@ -138,7 +139,9 @@ def test_glicko_solo_completion(tmp_path):
     assert after != before
 
     assert _read_task_ids(csv_path).json() == [1]
-    assert _read_context_task_ids(csv_path, "chores", reference_date).json() == []
+    assert (
+        _read_context_task_ids(csv_path, "chores", reference_date, SHARED_CONTEXTS_CSV).json() == []
+    )
 
 
 def test_glicko_default_date_projection(tmp_path):

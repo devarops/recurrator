@@ -272,7 +272,7 @@ def test_duplicate_contexts_collapse_in_due_read(tmp_path):
     task_ids = range(1, 11)
     before = _scheduling_state(csv_path, task_ids)
 
-    response = _read_due_task_ids(csv_path, "2026-01-01", ["chores", "chores"])
+    response = _read_due_task_ids(csv_path, "2026-01-01", ["chores", "chores"], SHARED_CONTEXTS_CSV)
 
     assert response.status_code == 200
 
@@ -379,14 +379,14 @@ def test_unknown_context_in_due_read_returns_404(tmp_path):
     """A dated due read refuses an unknown context without touching the schedule."""
     csv_path = _copy_fixture(UNKNOWN_CONTEXT_IN_DUE_READ_CSV, tmp_path)
     task_ids = _read_task_ids(csv_path).json()
-    stored_contexts = client.get("/api/context/").json()
+    stored_contexts = client.get(f"/api/context/?contexts_csv={SHARED_CONTEXTS_CSV}").json()
     unknown_context = "not-a-stored-context"
 
     assert stored_contexts
     assert unknown_context not in stored_contexts
 
     before = _skip_scheduling_state(csv_path, task_ids)
-    response = _read_due_task_ids(csv_path, "2026-01-01", [unknown_context])
+    response = _read_due_task_ids(csv_path, "2026-01-01", [unknown_context], SHARED_CONTEXTS_CSV)
 
     _assert_error_response(response, 404)
     assert _skip_scheduling_state(csv_path, task_ids) == before

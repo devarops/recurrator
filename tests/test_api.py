@@ -138,7 +138,9 @@ def test_empty_context_in_due_read_is_refused():
 
 def test_unknown_context_in_due_read_is_refused():
     """Verify a dated due read refuses a context absent from the context data."""
-    response = _read_due_task_ids(THREE_TASKS_CSV, "2026-01-01", ["not-a-stored-context"])
+    response = _read_due_task_ids(
+        THREE_TASKS_CSV, "2026-01-01", ["not-a-stored-context"], SHARED_CONTEXTS_CSV
+    )
 
     assert response.status_code == 404
 
@@ -349,7 +351,7 @@ def test_due_read_defers_tasks_beyond_the_available_slots(tmp_path):
     """Verify a single-context due read defers the surplus tasks."""
     csv_path = _copy_fixture(EIGHT_TASKS_CSV, tmp_path)
 
-    response = _read_context_task_ids(csv_path, "chores", "2026-05-02")
+    response = _read_context_task_ids(csv_path, "chores", "2026-05-02", SHARED_CONTEXTS_CSV)
 
     assert response.status_code == 200
     selected_ids = response.json()
@@ -371,7 +373,9 @@ def test_due_read_reduces_the_slots_for_completions_today(tmp_path):
     completion = _complete(csv_path, 1)
     assert completion.status_code == 200
 
-    response = _read_context_task_ids(csv_path, "chores", reference_date.isoformat())
+    response = _read_context_task_ids(
+        csv_path, "chores", reference_date.isoformat(), SHARED_CONTEXTS_CSV
+    )
 
     assert response.status_code == 200
     assert len(response.json()) == 5

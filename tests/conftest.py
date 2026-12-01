@@ -141,9 +141,9 @@ def _read_due_task_ids(csv_path, reference_date, contexts=None, contexts_csv=Non
     )
 
 
-def _read_context_task_ids(csv_path, context, reference_date):
+def _read_context_task_ids(csv_path, context, reference_date, contexts_csv=None):
     """Read the task ids selected for one context at a reference date."""
-    return _read_due_task_ids(csv_path, reference_date, [context])
+    return _read_due_task_ids(csv_path, reference_date, [context], contexts_csv)
 
 
 def _read_due_context_ids(csv_path, reference_date):
