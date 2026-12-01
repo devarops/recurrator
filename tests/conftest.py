@@ -133,6 +133,8 @@ def _read_task_ids(csv_path, contexts=None, contexts_csv=None):
 
 def _read_due_task_ids(csv_path, reference_date, contexts=None, contexts_csv=None):
     """Read the ids of the tasks due on or before a reference date."""
+    if any(contexts or []) and not contexts_csv:
+        raise ValueError("A due read with a context must name its contexts_csv")
     return client.get(
         f"/api/task/due/{reference_date}?csv={csv_path}"
         f"{_contexts_csv_query(contexts_csv)}{_contexts_filter_query(contexts)}"
