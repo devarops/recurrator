@@ -71,7 +71,7 @@ FastAPI serves the API under `/api`; `GET /` is not a route, there is no static 
 
 `.github/workflows/actions.yml` builds `latest` then `develop`, runs `check`, `tests`, `coverage`, `mutants` and `verify`, smoke-tests prod, and pushes only if all pass; tags are `latest` and `%yV`.
 
-The gateway that fronts this API and the frontend belongs to `recurrator_setup`; this image publishes no static files.
+The gateway that fronts this API and the frontend belongs to `recurrator.setup`; this image publishes no static files.
 
 ## Mutation testing
 
