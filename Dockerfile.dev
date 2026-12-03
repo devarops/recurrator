@@ -15,7 +15,8 @@ RUN pip install \
     mypy \
     pylint \
     pytest \
-    pytest-cov
+    pytest-cov \
+    radon
 
 RUN curl --fail --location https://git.io/shellspec --show-error --silent | sh -s -- --yes
 ENV PATH="/root/.local/lib/shellspec:$PATH"

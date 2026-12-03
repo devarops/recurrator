@@ -37,6 +37,9 @@ jobs:
         docker compose --profile develop exec -T develop make tests
         docker compose --profile develop exec -T develop make coverage
 
+    - name: Enforce CRAP scores
+      run: docker compose --profile develop exec -T develop make crap
+
     # Before mutants, because `make mutants` depends on `setup`, whose `clean`
     # deletes coverage.xml.
     - name: Upload coverage to Codecov

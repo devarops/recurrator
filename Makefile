@@ -1,4 +1,4 @@
-all: check coverage mutants
+all: check coverage crap mutants
 
 .PHONY: \
 		all \
@@ -6,6 +6,7 @@ all: check coverage mutants
 		check_data \
 		clean \
 		coverage \
+		crap \
 		format \
 		install \
 		linter \
@@ -54,11 +55,15 @@ clean:
 	rm --force --recursive tests/__pycache__
 	rm --force --recursive mutants
 	rm --force coverage.xml
+	rm --force coverage.json
 	rm --force ${module}/_config.py
 
 coverage: setup
-	pytest --cov=${module} --cov-report=xml --verbose && \
+	pytest --cov=${module} --cov-report=xml --cov-report=json:coverage.json --verbose && \
 	coverage report --show-missing
+
+crap:
+	python src/check_crap.py
 
 format:
 	black --line-length 100 ${module}

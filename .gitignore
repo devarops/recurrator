@@ -3,5 +3,6 @@
 harness.log
 mutants/
 recurrator/_*
+coverage.json
 score-after.txt
 score-before.txt

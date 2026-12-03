@@ -20,7 +20,9 @@ Run targets inside `develop`: `make setup && make check && make tests`, then `ma
 
 `TZ=America/Los_Angeles` in `Dockerfile`; `POST /api/task/{id}/done` uses `date.today()` in that timezone. Do not change without updating date-dependent assertions.
 
-Targets: `tests`, `test-shell`, `check`, `coverage`, `mutants`, `check_data`, `format`, `setup`, `verify`. `make tests` is the unit suite, `make check` the gate, and `make verify` runs qed acceptance tests in the develop image.
+Targets: `tests`, `test-shell`, `check`, `coverage`, `crap`, `mutants`, `check_data`, `format`, `setup`, `verify`. `make tests` is the unit suite, `make check` the gate, `make crap` the complexity-and-coverage gate, and `make verify` runs qed acceptance tests in the develop image.
+
+`make coverage` also writes `coverage.json`; `make crap` reads it with radon and fails when a function's Change Risk Anti-Patterns score exceeds 8. Run `make coverage crap`, because the score needs the coverage data and `make check` cannot produce it.
 
 `pyproject.toml` declares `glicko2==2.1.0`; `fastapi`, `uvicorn` and `glicko2` come from `Dockerfile`, and the test tools from `Dockerfile.dev`. `glicko2` has no type stubs, so `compute.py` carries a scoped `# type: ignore[import-untyped]`. The dev tools are unpinned; run `make format` before pushing.
 
@@ -34,7 +36,7 @@ The editable install lives in the image, so `docker compose --profile develop ru
 
 Name the file at every call, `csv` on task reads and writes and `contexts_csv` on context reads, even when the value matches the default. A handler that resolves a default instead of a query value is the same defect, and so is reading a context file when the request asked for no context.
 
-The pre-push hook runs `make check tests` only. CI also runs `make coverage`, `make mutants`, `make verify`, and the production smoke test, so a green hook is not a green pipeline; run `make verify` whenever a change touches behavior.
+The pre-push hook runs `make check tests` only. CI also runs `make coverage`, `make crap`, `make mutants`, `make verify`, and the production smoke test, so a green hook is not a green pipeline; run `make verify` whenever a change touches behavior.
 
 ## TDD cycle
 
